@@ -1,7 +1,7 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름을 한눈에. 수업 입장, 자료 열람, 강의 시청, 과제 제출을 잇는 학습 흐름 그림"></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름을 한눈에. 수업 입장, 자료 열람, 강의 시청, 과제 제출을 잇는 학습 흐름 그림"></a>
 
 <p align="center">
-  <a href="https://leehongseok0223-design.github.io/eduprocess-app/#install"><strong>내 컴퓨터에 맞는 버전 받기</strong></a>　·　
+  <a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2#install"><strong>내 컴퓨터에 맞는 버전 받기</strong></a>　·　
   <a href="#화면-둘러보기">화면 둘러보기</a>　·　
   <a href="#처음-사용하기">처음 사용하기</a>　·　
   <a href="#자주-묻는-질문">자주 묻는 질문</a>
@@ -13,9 +13,9 @@
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
+| **Windows · x64** | [**Windows용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Windows-x64.exe) | EXE를 열어 현재 사용자 계정에 설치하세요. |
 | **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 | **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
-| **Windows · x64** | [**Windows용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Windows-x64.exe) | EXE를 열어 현재 사용자 계정에 설치하세요. |
 
 Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 칩 또는 프로세서를 확인하세요.
 
@@ -74,7 +74,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
 
 </details>
 

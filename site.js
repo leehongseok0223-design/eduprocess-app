@@ -49,15 +49,15 @@ dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('butt
 const repo='leehongseok0223-design/eduprocess-app';
 const hosts='https://github.com/'+repo+'/releases/download/';
 const programs={
-  arm:['Eduprocess-Mac-arm64.zip','Eduprocess-update.json','M 시리즈용 받기'],
-  intel:['Eduprocess-Mac-x64.zip','Eduprocess-update-mac-x64.json','Intel Mac용 받기'],
-  windows:['Eduprocess-Windows-x64.exe','Eduprocess-update-windows-x64.json','Windows용 받기']
+  arm:['Eduprocess-Mac-arm64.zip','Eduprocess-update.json'],
+  intel:['Eduprocess-Mac-x64.zip','Eduprocess-update-mac-x64.json'],
+  windows:['Eduprocess-Windows-x64.exe','Eduprocess-update-windows-x64.json']
 };
 const packages=[...document.querySelectorAll('[data-platform]')];
-const quick=document.querySelector('#quick');
+const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
 const current='v1.3.0';
-let selected,manual=false;
+let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{
     const active=b.dataset.os===os;
@@ -66,15 +66,17 @@ function guide(os){
   });
 }
 guideButtons.forEach(b=>b.onclick=()=>{manual=true;guide(b.dataset.os);});
-packages.forEach(a=>a.onclick=()=>{manual=true;guide(a.dataset.platform==='windows'?'windows':'mac');});
+[...packages,...downloads].forEach(a=>a.onclick=()=>{
+  manual=true;
+  guide((a.dataset.platform||a.dataset.download)==='windows'?'windows':'mac');
+});
 function recommend(id){
-  selected=packages.find(a=>a.dataset.platform===id);
+  const selected=packages.find(a=>a.dataset.platform===id);
   if(!selected||manual)return;
   selected.classList.add('recommended');
   selected.querySelector('strong').insertAdjacentHTML('beforeend','<small class="pick">추천</small>');
-  quick.href=selected.href;
-  quick.querySelector('span').textContent=programs[id][2];
-  quick.addEventListener('click',()=>guide(id==='windows'?'windows':'mac'));
+  const link=downloads.find(a=>a.dataset.download===id);
+  if(link)link.classList.add('preferred');
 }
 async function platform(){
   const info=navigator.userAgentData;
@@ -126,7 +128,7 @@ async function releases(){
       a.href=prefix+filename;
       a.querySelector('.meta').textContent=filename.split('.').pop().toUpperCase()+' · '+(asset.size/1e6).toFixed(1)+' MB';
     }
-    if(selected&&!manual)quick.href=selected.href;
+    for(const link of downloads)link.href=prefix+programs[link.dataset.download][0];
     document.querySelector('#checksum').href=prefix+'SHA256SUMS.txt';
     document.querySelectorAll('[data-version]').forEach(s=>s.textContent=(latest.prerelease?'시험판 ':'')+latest.tag_name);
     document.querySelectorAll('[data-beta]').forEach(s=>s.hidden=!latest.prerelease);
