@@ -5,8 +5,8 @@ const pages = {
   sheet:['정리할 데이터를 여러 열의 조건으로 거르는 전처리 시트','열 머리글을 눌러 값을 찾고, 필요한 항목만 선택하세요.'],
   comparison:['두 집단의 학습 경로와 실제 이동 횟수를 나란히 보여주는 화면','같은 활동 뒤에 A와 B에서 자주 이어진 행동을 비교하세요.'],
   flow:['수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도','진단 평가부터 문제 풀이까지, 학생들이 자주 오간 활동을 따라가 보세요.'],
-  activity:['한 활동을 선택했을 때 참여한 케이스와 발생 횟수를 보여주는 화면','활동을 선택하면 누가 그 활동을 몇 번 했는지 볼 수 있어요.'],
-  individual:['선택한 케이스의 활동 순서와 활동별 횟수','한 사람의 기록에서 어떤 활동이 반복되는지 살펴보세요.'],
+  activity:['한 활동을 선택했을 때 참여한 케이스와 발생 횟수를 보여주는 화면','활동을 선택해 케이스별 횟수를 확인하세요.'],
+  individual:['선택한 케이스의 활동 순서와 활동별 횟수','한 케이스에서 어떤 활동이 반복되는지 살펴보세요.'],
   learners:['활동 수와 이벤트 수를 기준으로 그린 학습자 분포','학습자마다 활동의 종류와 횟수가 어떻게 다른지 살펴보세요.']
 };
 const image = document.querySelector('#preview');
@@ -23,7 +23,7 @@ function show(button) {
   const name=button.dataset.id;
   const [alt,description]=pages[name];
   image.alt=alt;
-  image.src=name+'.png?v=131';
+  image.src=name+'.png?v=132';
   caption.textContent=description;
   panel.setAttribute('aria-labelledby',button.id);
 }
@@ -58,7 +58,7 @@ const programs={
 const packages=[...document.querySelectorAll('[data-platform]')];
 const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
-const current='v1.3.1';
+const current='v1.3.2';
 let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{
