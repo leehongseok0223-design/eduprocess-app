@@ -101,6 +101,8 @@ jobs:
           public static class TestSetupDialog {
             [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr dlg, int id);
             [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr button, uint msg, IntPtr w, IntPtr l);
+            [DllImport("kernel32.dll", SetLastError=true)]
+            public static extern bool GetExitCodeProcess(IntPtr process, out uint code);
             public static bool ChooseYes(IntPtr dlg) {
               var button = GetDlgItem(dlg, 6); // IDYES
               return button != IntPtr.Zero && PostMessageW(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); // BM_CLICK
@@ -276,6 +278,9 @@ jobs:
             if ((Get-Date) -gt $limit) { throw 'No removal dialog' }
           } until ($helper)
           if ((Get-FileHash $helper.Path).Hash -ne $hash) { throw 'Unexpected helper' }
+          # Keep a handle open: the helper is a grandchild discovered by Get-Process,
+          # so its status can be lost if the process disappears before ExitCode is read.
+          $helperHandle = $helper.Handle
           if (![TestSetupDialog]::ChooseYes($helper.MainWindowHandle)) { throw 'No removal confirmation' }
           $limit = (Get-Date).AddSeconds(45)
           while ((Test-Path $dir) -or (Test-Path $uninstall)) {
@@ -302,5 +307,11 @@ jobs:
             if (!$notice -or $notice.MainWindowTitle -ne "Eduprocess $env:RELEASE") { continue }
             if ($notice.CloseMainWindow()) { break }
           }
-          if (!$helper.WaitForExit(30000) -or $helper.ExitCode -ne 0) { throw 'Uninstaller failed to exit' }
+          if (!$helper.WaitForExit(30000)) { throw 'Uninstaller did not exit within 30 seconds' }
+          [uint32]$code = 0
+          if (![TestSetupDialog]::GetExitCodeProcess($helperHandle, [ref]$code)) {
+            throw 'Could not read the exit status of the uninstaller'
+          }
+          $helper.Dispose()
+          if ($code -ne 0) { throw "Uninstaller returned exit code $code" }
           Write-Host 'Verified a normal exit after the removal confirmation.'
