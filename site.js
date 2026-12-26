@@ -1,5 +1,7 @@
 'use strict';
 const pages = {
+  sheet:['정리할 데이터를 여러 열의 조건으로 거르는 전처리 시트','열 머리글을 눌러 값을 찾고, 필요한 항목만 선택하세요.'],
+  comparison:['두 집단의 학습 경로와 실제 이동 횟수를 나란히 보여주는 화면','같은 활동 뒤에 A와 B에서 자주 이어진 행동을 비교하세요.'],
   flow:['수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도','진단 평가부터 문제 풀이까지, 학생들이 자주 오간 활동을 따라가 보세요.'],
   activity:['한 활동을 선택했을 때 참여한 케이스와 발생 횟수를 보여주는 화면','활동을 선택하면 누가 그 활동을 몇 번 했는지 볼 수 있어요.'],
   individual:['선택한 케이스의 활동 순서와 활동별 횟수','한 사람의 기록에서 어떤 활동이 반복되는지 살펴보세요.'],
@@ -44,38 +46,91 @@ document.querySelector('#enlarge').addEventListener('click',enlarge);
 image.addEventListener('click',enlarge);
 dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('button'))dialog.close();});
 
-const repo = 'leehongseok0223-design/eduprocess-app';
-const archive = 'Eduprocess-Mac-arm64.zip';
-const releaseNote = document.querySelector('#release-note');
-function presentRelease({tag_name,assets,prerelease}) {
-  if(!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(tag_name)||!Array.isArray(assets))return false;
-  const url='https://github.com/'+repo+'/releases/download/'+tag_name+'/'+archive;
-  const pkg=assets.find(a=>a.name===archive&&a.state==='uploaded'&&a.size>0&&a.browser_download_url===url);
-  if(!pkg||!/^sha256:[a-f0-9]{64}$/.test(pkg.digest))return false;
-  const beta=prerelease?'시험판 ':'';
-  document.querySelectorAll('[data-download]').forEach(a=>{
-    a.href=url;
-    a.querySelector('span').textContent='Mac용 다운로드';
-    a.querySelector('use').setAttribute('href','#download');
+const repo='leehongseok0223-design/eduprocess-app';
+const hosts='https://github.com/'+repo+'/releases/download/';
+const programs={
+  arm:['Eduprocess-Mac-arm64.zip','Eduprocess-update.json','M 시리즈용 받기'],
+  intel:['Eduprocess-Mac-x64.zip','Eduprocess-update-mac-x64.json','Intel Mac용 받기'],
+  windows:['Eduprocess-Windows-x64.exe','Eduprocess-update-windows-x64.json','Windows용 받기']
+};
+const packages=[...document.querySelectorAll('[data-platform]')];
+const quick=document.querySelector('#quick');
+const guideButtons=[...document.querySelectorAll('button[data-os]')];
+const current='v1.3.0';
+let selected,manual=false;
+function guide(os){
+  guideButtons.forEach(b=>{
+    const active=b.dataset.os===os;
+    b.setAttribute('aria-pressed',String(active));
+    document.querySelector('#'+b.dataset.os+'-guide').hidden=!active;
   });
-  document.querySelectorAll('[data-version]').forEach(span=>span.textContent=beta+tag_name);
-  document.querySelectorAll('[data-beta]').forEach(el=>el.hidden=!prerelease);
-  document.querySelector('#digest').textContent=pkg.digest.slice(7);
-  document.querySelector('.checks').hidden=false;
-  releaseNote.textContent=beta+tag_name+' · ZIP · '+(pkg.size/1048576).toFixed(1)+' MB';
-  return true;
+}
+guideButtons.forEach(b=>b.onclick=()=>{manual=true;guide(b.dataset.os);});
+packages.forEach(a=>a.onclick=()=>{manual=true;guide(a.dataset.platform==='windows'?'windows':'mac');});
+function recommend(id){
+  selected=packages.find(a=>a.dataset.platform===id);
+  if(!selected||manual)return;
+  selected.classList.add('recommended');
+  selected.querySelector('strong').insertAdjacentHTML('beforeend','<small class="pick">추천</small>');
+  quick.href=selected.href;
+  quick.querySelector('span').textContent=programs[id][2];
+  quick.addEventListener('click',()=>guide(id==='windows'?'windows':'mac'));
+}
+async function platform(){
+  const info=navigator.userAgentData;
+  const platform=info?.platform||navigator.platform;
+  if(info?.mobile||/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(/Mac/.test(platform)&&navigator.maxTouchPoints>1))return;
+  const win=/^Win/.test(platform);
+  if(win)guide('windows');
+  if(!win&&!/^Mac/i.test(platform))return;
+  // Some Mac browsers report Intel even on M chips. Offer both choices
+  // when the browser does not expose a reliable architecture.
+  let arch,bits;
+  try{
+    const details=await info.getHighEntropyValues(['architecture','bitness']);
+    arch=details.architecture;bits=details.bitness;
+  }catch{}
+  if(win){
+    if((arch==='x86'&&bits==='64')||(!arch&&/Win64; x64/.test(navigator.userAgent)))recommend('windows');
+  }else if(arch==='arm')recommend('arm');
+  else if(arch==='x86'&&bits==='64')recommend('intel');
+}
+function compareVersion(a,b){
+  const left=a.slice(1).split('.').map(Number),right=b.slice(1).split('.').map(Number);
+  return left[0]-right[0]||left[1]-right[1]||left[2]-right[2];
+}
+function complete(entry){
+  const tag=entry?.tag_name;
+  if(typeof tag!=='string'||!/^v(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/.test(tag)||compareVersion(tag,current)<0||
+    entry.draft!==false||typeof entry.prerelease!=='boolean'||!Array.isArray(entry.assets))return false;
+  const required=['SHA256SUMS.txt',...Object.values(programs).flatMap(p=>p.slice(0,2))];
+  return required.every(name=>entry.assets.some(a=>a?.name===name&&a.state==='uploaded'&&a.browser_download_url===hosts+tag+'/'+name&&
+    Number.isSafeInteger(a.size)&&a.size>0&&a.size<=536870912&&typeof a.digest==='string'&&/^sha256:[a-f0-9]{64}$/.test(a.digest)));
 }
 async function releases(){
+  // Static links in the HTML keep the last verified downloads usable when
+  // GitHub's anonymous API quota is exhausted or JavaScript is disabled.
   try{
     const response=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=20',{
-      credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)
+      credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6500)
     });
-    if(!response.ok)throw Error('release feed');
+    if(!response.ok)return;
     const entries=await response.json();
-    if(entries.some(r=>!r.draft&&presentRelease(r)))return;
-    releaseNote.textContent='첫 공개 버전을 준비하고 있습니다.';
-  }catch{
-    releaseNote.textContent='버전 정보를 불러오지 못했습니다. GitHub에서 공개 버전을 확인해 주세요.';
-  }
+    if(!Array.isArray(entries))return;
+    const latest=entries.filter(complete).sort((a,b)=>compareVersion(b.tag_name,a.tag_name))[0];
+    if(!latest)return;
+    const prefix=hosts+latest.tag_name+'/';
+    for(const a of packages){
+      const filename=programs[a.dataset.platform][0];
+      const asset=latest.assets.find(pkg=>pkg.name===filename);
+      a.href=prefix+filename;
+      a.querySelector('.meta').textContent=filename.split('.').pop().toUpperCase()+' · '+(asset.size/1e6).toFixed(1)+' MB';
+    }
+    if(selected&&!manual)quick.href=selected.href;
+    document.querySelector('#checksum').href=prefix+'SHA256SUMS.txt';
+    document.querySelectorAll('[data-version]').forEach(s=>s.textContent=(latest.prerelease?'시험판 ':'')+latest.tag_name);
+    document.querySelectorAll('[data-beta]').forEach(s=>s.hidden=!latest.prerelease);
+  }catch{}
 }
+platform();
 releases();
