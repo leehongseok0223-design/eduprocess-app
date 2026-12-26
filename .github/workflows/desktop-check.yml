@@ -23,7 +23,7 @@ jobs:
         include:
           - { runner: windows-2025, target: win32-x64 }
           - { runner: macos-15-intel, target: darwin-x64 }
-          - { runner: macos-15, target: darwin-arm64 }
+          - { runner: macos-26, target: darwin-arm64 }
     runs-on: ${{ matrix.runner }}
     env:
       RELEASE: ${{ inputs.version }}
@@ -95,18 +95,21 @@ jobs:
           Add-Type -AssemblyName UIAutomationClient
           Add-Type -AssemblyName UIAutomationTypes
           # Win32 MessageBox buttons may not expose the UI Automation Invoke pattern on Server.
-          Add-Type -TypeDefinition @'
+          $buttons = @'
           using System;
           using System.Runtime.InteropServices;
           public static class TestSetupDialog {
             [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr dlg, int id);
             [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr button, uint msg, IntPtr w, IntPtr l);
-            public static bool ChooseYes(IntPtr dlg) {
-              var button = GetDlgItem(dlg, 6); // IDYES
+            public static bool Choose(IntPtr dlg, int response) {
+              if (response != 6 && response != 1) return false; // IDYES or IDOK
+              var button = GetDlgItem(dlg, response);
               return button != IntPtr.Zero && PostMessageW(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); // BM_CLICK
             }
           }
           '@
+          $buttons | Set-Content -Encoding UTF8 TestSetupDialog.cs
+          Add-Type -Path .\TestSetupDialog.cs
           $root = Join-Path $env:LOCALAPPDATA 'Programs\Eduprocess'
           $exe = Join-Path $root 'Eduprocess.exe'
           $profileDir = Join-Path $env:LOCALAPPDATA 'Eduprocess Desktop'
@@ -132,7 +135,7 @@ jobs:
               [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '6')
             $yes = $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
             if (!$yes) { throw 'Missing Yes button in setup' }
-            if (![TestSetupDialog]::ChooseYes($proc.MainWindowHandle)) { throw 'Could not select Yes in setup' }
+            if (![TestSetupDialog]::Choose($proc.MainWindowHandle, 6)) { throw 'Could not select Yes in setup' }
             Write-Host "Confirmed the Eduprocess installer prompt for $Version"
             if (!$proc.WaitForExit(90000) -or $proc.ExitCode -ne 0) {
               throw "Installation failed for $Version. Program present: $(Test-Path $exe)"
@@ -163,10 +166,11 @@ jobs:
             Set-Content $marker 'profile retained'
           }
           Install-Release 'current' $env:RELEASE
-          if ($env:PREVIOUS -and (Get-Content $marker) -ne 'profile retained') { throw 'Upgrade lost profile' }
+          if (!$env:PREVIOUS) { Set-Content $marker 'profile retained' }
+          if ((Get-Content $marker) -ne 'profile retained') { throw 'Upgrade lost profile' }
           "APP=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Open a synthetic worksheet and play its learning flow
+      - name: Save, reopen and analyze a synthetic worksheet
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -177,13 +181,15 @@ jobs:
           import assert from 'node:assert/strict';
           const {APP, TARGET, RELEASE} = process.env;
           const { _electron } = createRequire(import.meta.url)('./package');
-          const profile = mkdtempSync(join(tmpdir(),'edu-smoke-'));
-          const app = await _electron.launch({executablePath:APP,timeout:90000,
+          const base = TARGET==='win32-x64' ? join(process.env.LOCALAPPDATA,'Eduprocess Desktop') : tmpdir();
+          const profile = mkdtempSync(join(base,'edu-smoke-'));
+          const launch = () => _electron.launch({executablePath:APP,timeout:90000,
             args:['--user-data-dir='+profile,'--lang=ko-KR']});
+          let app = await launch();
           try {
             const meta = await app.evaluate(({app})=>[process.platform+'-'+process.arch, app.getVersion()]);
             assert.deepEqual(meta,[TARGET,RELEASE]);
-            const page = await app.firstWindow();
+            let page = await app.firstWindow();
             page.setDefaultTimeout(60000);
             const errors = [];
             page.on('pageerror',err=>errors.push(err.message));
@@ -194,6 +200,24 @@ jobs:
             }
             await page.locator('#setup-upload').setInputFiles({
               name:'smoke.csv',mimeType:'text/csv',buffer:Buffer.from(csv.join('\n'))});
+            await page.locator('.wf-confirm-sheet:enabled').waitFor();
+            await page.getByRole('button',{name:/^(Go to start|시작 화면으로)$/}).click();
+            const leave = page.locator('.ep-leave[open] .ep-leave-primary');
+            const home = page.getByTestId('desktop-home');
+            await leave.or(home).first().waitFor();
+            if (await leave.isVisible()) await leave.click();
+            await home.locator('.dh-resume').first().waitFor();
+            await app.close();
+            app = await launch();
+            page = await app.firstWindow();
+            page.setDefaultTimeout(60000);
+            page.on('pageerror',err=>errors.push(err.message));
+            await page.locator('.dh-work').filter({hasText:'smoke'}).first().click();
+            await page.locator('.wf-confirm-sheet:enabled').waitFor();
+            const first = page.locator('tr[data-view-row="0"] td .wf-cell');
+            await first.first().waitFor();
+            assert.deepEqual((await first.allTextContents()).slice(0,2),['0001','Read']);
+            console.log('Verified save, full process restart and worksheet contents', TARGET);
             await page.locator('.wf-confirm-sheet:enabled').click();
             await page.locator('.wf-column-review-continue:enabled').click();
             await page.locator('[data-node-id]').first().waitFor();
@@ -223,3 +247,54 @@ jobs:
           }
           NODE
 
+      - name: Check Windows removal and preservation of saved data
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Eduprocess'
+          $profileDir = Join-Path $env:LOCALAPPDATA 'Eduprocess Desktop'
+          $marker = Join-Path $profileDir 'test-profile.txt'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Eduprocess'
+          $tool = Join-Path $dir 'Uninstall-Eduprocess.exe'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or !(Test-Path $marker) -or
+              (Get-Content $marker) -ne 'profile retained' -or
+              (Get-ItemProperty $uninstall).InstallLocation -ne $dir) { throw 'Expected isolated test installation' }
+          Add-Type -Path .\TestSetupDialog.cs
+          $hash = (Get-FileHash $tool).Hash
+          $scratch = @(Get-ChildItem $profileDir -Directory -Filter 'edu-smoke-*')
+          if ($scratch.Count -ne 1) { throw 'Missing test profile' }
+          $before = @(Get-ChildItem $scratch[0].FullName -Recurse -File).Count
+          if ($before -lt 1) { throw 'No test data' }
+          $parent = Start-Process -FilePath $tool -PassThru
+          if (!$parent.WaitForExit(30000) -or $parent.ExitCode -ne 0) { throw 'Uninstaller did not start' }
+          $limit = (Get-Date).AddSeconds(45)
+          do {
+            Start-Sleep -Milliseconds 300
+            $helper = Get-Process -Name 'Uninstall-Eduprocess' -ErrorAction SilentlyContinue |
+              Where-Object { $_.Path -like '*\Eduprocess-remove-*\Uninstall-Eduprocess.exe' -and
+                $_.MainWindowTitle -eq "Eduprocess $env:RELEASE" } | Select-Object -First 1
+            if ((Get-Date) -gt $limit) { throw 'No removal dialog' }
+          } until ($helper)
+          if ((Get-FileHash $helper.Path).Hash -ne $hash) { throw 'Unexpected helper' }
+          if (![TestSetupDialog]::Choose($helper.MainWindowHandle, 6)) { throw 'No removal confirmation' }
+          $limit = (Get-Date).AddSeconds(45)
+          do {
+            Start-Sleep -Milliseconds 250
+            $helper.Refresh()
+            if ((Get-Date) -gt $limit) { throw 'Did not complete removal' }
+          } until (!(Test-Path $uninstall) -and $helper.MainWindowHandle -ne 0)
+          if (![TestSetupDialog]::Choose($helper.MainWindowHandle, 1) -or !$helper.WaitForExit(30000)) {
+            throw 'No completion message'
+          }
+          if ((Test-Path $dir) -or $helper.ExitCode -ne 0) { throw 'Installation remains' }
+          foreach ($folder in 'DesktopDirectory','Programs') {
+            if (Test-Path (Join-Path ([Environment]::GetFolderPath($folder)) 'Eduprocess.lnk')) {
+              throw "Installer shortcut remains in $folder"
+            }
+          }
+          if ((Get-Content $marker) -ne 'profile retained' -or
+              @(Get-ChildItem $scratch[0].FullName -Recurse -File).Count -ne $before) {
+            throw 'Saved profile changed during removal'
+          }
+          Write-Host 'Verified removal, registry and shortcut cleanup, and saved profile retention.'
