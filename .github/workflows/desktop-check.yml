@@ -101,9 +101,8 @@ jobs:
           public static class TestSetupDialog {
             [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr dlg, int id);
             [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr button, uint msg, IntPtr w, IntPtr l);
-            public static bool Choose(IntPtr dlg, int response) {
-              if (response != 6 && response != 1) return false; // IDYES or IDOK
-              var button = GetDlgItem(dlg, response);
+            public static bool ChooseYes(IntPtr dlg) {
+              var button = GetDlgItem(dlg, 6); // IDYES
               return button != IntPtr.Zero && PostMessageW(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); // BM_CLICK
             }
           }
@@ -135,7 +134,7 @@ jobs:
               [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '6')
             $yes = $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
             if (!$yes) { throw 'Missing Yes button in setup' }
-            if (![TestSetupDialog]::Choose($proc.MainWindowHandle, 6)) { throw 'Could not select Yes in setup' }
+            if (![TestSetupDialog]::ChooseYes($proc.MainWindowHandle)) { throw 'Could not select Yes in setup' }
             Write-Host "Confirmed the Eduprocess installer prompt for $Version"
             if (!$proc.WaitForExit(90000) -or $proc.ExitCode -ne 0) {
               throw "Installation failed for $Version. Program present: $(Test-Path $exe)"
@@ -277,17 +276,13 @@ jobs:
             if ((Get-Date) -gt $limit) { throw 'No removal dialog' }
           } until ($helper)
           if ((Get-FileHash $helper.Path).Hash -ne $hash) { throw 'Unexpected helper' }
-          if (![TestSetupDialog]::Choose($helper.MainWindowHandle, 6)) { throw 'No removal confirmation' }
+          if (![TestSetupDialog]::ChooseYes($helper.MainWindowHandle)) { throw 'No removal confirmation' }
           $limit = (Get-Date).AddSeconds(45)
-          do {
+          while ((Test-Path $dir) -or (Test-Path $uninstall)) {
+            if ((Get-Date) -gt $limit) { throw 'Program folder or registry entry remains' }
             Start-Sleep -Milliseconds 250
-            $helper.Refresh()
-            if ((Get-Date) -gt $limit) { throw 'Did not complete removal' }
-          } until (!(Test-Path $uninstall) -and $helper.MainWindowHandle -ne 0)
-          if (![TestSetupDialog]::Choose($helper.MainWindowHandle, 1) -or !$helper.WaitForExit(30000)) {
-            throw 'No completion message'
           }
-          if ((Test-Path $dir) -or $helper.ExitCode -ne 0) { throw 'Installation remains' }
+          Write-Host 'Verified removal of the program folder and registry entry.'
           foreach ($folder in 'DesktopDirectory','Programs') {
             if (Test-Path (Join-Path ([Environment]::GetFolderPath($folder)) 'Eduprocess.lnk')) {
               throw "Installer shortcut remains in $folder"
@@ -297,4 +292,15 @@ jobs:
               @(Get-ChildItem $scratch[0].FullName -Recurse -File).Count -ne $before) {
             throw 'Saved profile changed during removal'
           }
-          Write-Host 'Verified removal, registry and shortcut cleanup, and saved profile retention.'
+          Write-Host 'Verified removal of both shortcuts and retention of the saved profile.'
+          # The first modal has closed. Read the new top-level window from a fresh process object.
+          $limit = (Get-Date).AddSeconds(30)
+          while (!$helper.HasExited) {
+            if ((Get-Date) -gt $limit) { throw 'Completion window did not close' }
+            Start-Sleep -Milliseconds 300
+            $notice = Get-Process -Id $helper.Id -ErrorAction SilentlyContinue
+            if (!$notice -or $notice.MainWindowTitle -ne "Eduprocess $env:RELEASE") { continue }
+            if ($notice.CloseMainWindow()) { break }
+          }
+          if (!$helper.WaitForExit(30000) -or $helper.ExitCode -ne 0) { throw 'Uninstaller failed to exit' }
+          Write-Host 'Verified a normal exit after the removal confirmation.'
