@@ -1,0 +1,209 @@
+name: Check published desktop installers
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published version without v
+        type: string
+        default: '1.3.2'
+        required: true
+      previous:
+        description: Earlier Windows version to install first (optional)
+        type: string
+        default: '1.3.1'
+        required: false
+permissions: {}
+jobs:
+  desktop:
+    name: Check ${{ matrix.target }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, target: win32-x64 }
+          - { runner: macos-15-intel, target: darwin-x64 }
+          - { runner: macos-15, target: darwin-arm64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      RELEASE: ${{ inputs.version }}
+      PREVIOUS: ${{ inputs.previous }}
+      TARGET: ${{ matrix.target }}
+    steps:
+      - name: Verify the public downloads before launching
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {writeFileSync, mkdirSync} from 'node:fs';
+          import {createHash, verify, createPublicKey} from 'node:crypto';
+          const {RELEASE, PREVIOUS, TARGET} = process.env;
+          const assets = {
+            'win32-x64': ['Eduprocess-Windows-x64.exe','Eduprocess-update-windows-x64.json'],
+            'darwin-x64': ['Eduprocess-Mac-x64.zip','Eduprocess-update-mac-x64.json'],
+            'darwin-arm64': ['Eduprocess-Mac-arm64.zip','Eduprocess-update.json']
+          };
+          const [file, manifest] = assets[TARGET];
+          const key = createPublicKey({type:'spki', format:'der', key:Buffer.from(
+            'MCowBQYDK2VwAyEAAQScAqlZZQK8DvCQzDklMg7qQ3VzUK7DGY6sLzR9sXY=', 'base64')});
+          async function get(url) {
+            const res = await fetch(url,{signal:AbortSignal.timeout(180000)});
+            assert.equal(res.status,200,url);
+            return Buffer.from(await res.arrayBuffer());
+          }
+          async function download(version,dir) {
+            assert.match(version,/^\d+\.\d+\.\d+$/);
+            const url = 'https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v'+version+'/';
+            const m = JSON.parse(await get(url+manifest));
+            assert.equal(m.schema,1);
+            assert.equal(m.target,TARGET);
+            assert.equal(m.version,version);
+            assert.ok(['stable','preview'].includes(m.channel));
+            const payload = ['eduprocess-update-v1','kr.coral.eduprocess.local',...TARGET.split('-'),
+                             version,m.channel,file,m.bytes,m.sha256];
+            assert.ok(verify(null,Buffer.from(JSON.stringify(payload)),key,Buffer.from(m.signature,'base64')));
+            const archive = await get(url+file);
+            assert.equal(archive.length,m.bytes);
+            assert.equal(createHash('sha256').update(archive).digest('hex'),m.sha256);
+            mkdirSync(dir);
+            writeFileSync(dir+'/'+file,archive);
+            console.log('Verified',version,TARGET,m.sha256);
+          }
+          if (TARGET==='win32-x64' && PREVIOUS) await download(PREVIOUS,'previous');
+          await download(RELEASE,'current');
+          const test = await get('https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz');
+          assert.equal(createHash('sha512').update(test).digest('base64'),
+            'BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ==');
+          writeFileSync('driver.tgz',test);
+          NODE
+          tar -xzf driver.tgz
+
+      - name: Check the Mac application
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          ditto -x -k current/*.zip .
+          codesign --verify --deep --strict Eduprocess.app
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Eduprocess.app/Contents/Info.plist)" = "$RELEASE"
+          echo "APP=$PWD/Eduprocess.app/Contents/MacOS/Eduprocess" >> "$GITHUB_ENV"
+
+      - name: Install on a clean Windows account and verify shortcuts and upgrade
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Eduprocess'
+          $exe = Join-Path $root 'Eduprocess.exe'
+          $profileDir = Join-Path $env:LOCALAPPDATA 'Eduprocess Desktop'
+          $marker = Join-Path $profileDir 'test-profile.txt'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Eduprocess'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or (Test-Path $root) -or (Test-Path $profileDir)) {
+            throw 'Expected a clean hosted runner'
+          }
+          function Install-Release([string]$Directory,[string]$Version) {
+            $setup = Join-Path $Directory 'Eduprocess-Windows-x64.exe'
+            $proc = Start-Process -FilePath (Resolve-Path $setup).Path -PassThru
+            $limit = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Milliseconds 200
+              $proc.Refresh()
+              if ($proc.HasExited -or (Get-Date) -gt $limit) { throw 'Missing installation prompt' }
+            } until ($proc.MainWindowHandle -ne 0)
+            $dlg = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
+            if ($dlg.Current.ProcessId -ne $proc.Id -or $dlg.Current.Name -ne "Eduprocess $Version") {
+              throw 'Unexpected prompt'
+            }
+            $condition = [System.Windows.Automation.PropertyCondition]::new(
+              [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '6')
+            $yes = $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+            if (!$yes) { throw 'Missing Yes button in setup' }
+            $yes.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+            if (!$proc.WaitForExit(90000) -or $proc.ExitCode -ne 0) { throw 'Installation failed' }
+            $registration = Get-ItemProperty $uninstall
+            if ($registration.DisplayVersion -ne $Version -or $registration.InstallLocation -ne $root) {
+              throw 'Unexpected version or install path'
+            }
+            $shell = New-Object -ComObject WScript.Shell
+            foreach ($folder in 'DesktopDirectory','Programs') {
+              $shortcut = Join-Path ([Environment]::GetFolderPath($folder)) 'Eduprocess.lnk'
+              if (!(Test-Path $shortcut) -or $shell.CreateShortcut($shortcut).TargetPath -ne $exe) {
+                throw "Invalid shortcut in $folder"
+              }
+            }
+            $limit = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Milliseconds 300
+              $window = Get-Process -Name Eduprocess -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+              if ((Get-Date) -gt $limit) { throw 'Installed window did not open' }
+            } until ($window)
+            if (!$window.CloseMainWindow() -or !$window.WaitForExit(45000)) { throw 'Normal close failed' }
+            Write-Host "Installed and opened $Version. Verified Start menu, desktop and uninstall entry."
+          }
+          if ($env:PREVIOUS) {
+            Install-Release 'previous' $env:PREVIOUS
+            Set-Content $marker 'profile retained'
+          }
+          Install-Release 'current' $env:RELEASE
+          if ($env:PREVIOUS -and (Get-Content $marker) -ne 'profile retained') { throw 'Upgrade lost profile' }
+          "APP=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Open a synthetic worksheet and play its learning flow
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import {createRequire} from 'node:module';
+          import {mkdtempSync} from 'node:fs';
+          import {tmpdir} from 'node:os';
+          import {join} from 'node:path';
+          import assert from 'node:assert/strict';
+          const {APP, TARGET, RELEASE} = process.env;
+          const { _electron } = createRequire(import.meta.url)('./package');
+          const profile = mkdtempSync(join(tmpdir(),'edu-smoke-'));
+          const app = await _electron.launch({executablePath:APP,timeout:90000,
+            args:['--user-data-dir='+profile,'--lang=ko-KR']});
+          try {
+            const meta = await app.evaluate(({app})=>[process.platform+'-'+process.arch, app.getVersion()]);
+            assert.deepEqual(meta,[TARGET,RELEASE]);
+            const page = await app.firstWindow();
+            page.setDefaultTimeout(60000);
+            const errors = [];
+            page.on('pageerror',err=>errors.push(err.message));
+            const csv = ['Case ID,Activity,Timestamp Start,Timestamp End'];
+            for (let day=1;day<=8;day++) for (const id of ['0001','K-2']) {
+              const time='2026-03-0'+day+'T09:00:00';
+              csv.push([id,day%2?'Read':'Review',time,time].join(','));
+            }
+            await page.locator('#setup-upload').setInputFiles({
+              name:'smoke.csv',mimeType:'text/csv',buffer:Buffer.from(csv.join('\n'))});
+            await page.locator('.wf-confirm-sheet:enabled').click();
+            await page.locator('.wf-column-review-continue:enabled').click();
+            await page.locator('[data-node-id]').first().waitFor();
+            const views = page.locator('.coral-flow-select select');
+            await views.selectOption('heatmap');
+            const rows = page.locator('th[scope=row]');
+            await rows.first().waitFor();
+            assert.equal(await rows.count(),2);
+            assert.ok((await rows.allInnerTexts()).some(t=>t.includes('0001')&&!t.includes('["')));
+            await views.selectOption('animation');
+            const clock = page.locator('.la-seek input[type=range]');
+            await clock.waitFor();
+            await clock.press('Home');
+            await page.locator('.la-transport .ep-primary').click();
+            await page.waitForFunction(()=>Number(document.querySelector('.la-seek input').value)>0);
+            await views.selectOption('gallery');
+            await page.locator('.sg-view-select select').waitFor();
+            assert.ok(await page.locator('.sg-view-select option').count()>=16);
+            assert.deepEqual(errors,[]);
+            console.log('Verified',meta,'import, map, heatmap, playback and gallery');
+          } finally {
+            // The scratch sheet has deliberately unsaved changes. Close only this test profile.
+            if (await app.evaluate(({app})=>app.getPath('userData')).catch(()=>null) === profile) {
+              await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().forEach(w=>w.destroy())).catch(()=>{});
+            }
+            await app.close().catch(()=>{});
+          }
+          NODE
+
