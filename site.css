@@ -151,6 +151,10 @@ body:has(#viewer[open]){overflow:hidden}
 .policy [lang=en] {word-break:normal}
 body:has(.policy) .mast .wrap,body:has(.policy) nav{gap:12px;flex-wrap:wrap}
 @media(max-width:420px){body:has(.policy) .mast nav{font-size:13px}body:has(.policy) .mast .brand{font-size:18px}body:has(.policy) .mast .brand img{width:30px}}
+@media(min-width:491px) and (max-width:1040px){
+ .switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:730px;margin-inline:auto}
+ .switcher button{padding:7px 4px}
+}
 @media(max-width:1100px){
  .wrap{width:91%}
  nav,.mast .wrap{gap:20px}
@@ -186,7 +190,8 @@ body:has(.policy) .mast .wrap,body:has(.policy) nav{gap:12px;flex-wrap:wrap}
  h1{font-size:clamp(35px,8.4vw,54px);margin-top:14px}
  .lead>p:not(.beta){margin:18px auto 24px;max-width:27em}
  .switcher{margin-bottom:14px;gap:5px}
- .switcher button{font-size:14px;padding:7px 13px}
+ .switcher button{font-size:14px;padding:7px 4px}
+ @media(max-width:560px){.switcher button{font-size:13px;letter-spacing:-.45px}}
  figcaption{font-size:15px;padding-inline:10px;min-height:3.3em}
  .window{border-radius:11px}
  .features-grid,.install-grid,.faq{grid-template-columns:1fr}

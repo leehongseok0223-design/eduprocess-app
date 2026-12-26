@@ -1,7 +1,7 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름을 한눈에. 수업 입장, 자료 열람, 강의 시청, 과제 제출을 잇는 학습 흐름 그림"></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.1"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름을 한눈에. 수업 입장, 자료 열람, 강의 시청, 과제 제출을 잇는 학습 흐름 그림"></a>
 
 <p align="center">
-  <a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2#install"><strong>내 컴퓨터에 맞는 버전 받기</strong></a>　·　
+  <a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.1#install"><strong>내 컴퓨터에 맞는 버전 받기</strong></a>　·　
   <a href="#화면-둘러보기">화면 둘러보기</a>　·　
   <a href="#처음-사용하기">처음 사용하기</a>　·　
   <a href="#자주-묻는-질문">자주 묻는 질문</a>
@@ -9,19 +9,19 @@
 
 ## Eduprocess 다운로드
 
-**무료 · 시험판 1.3.0**　수업 기록을 직접 편집하고 학생들이 어떤 순서로 활동했는지 살펴보세요.
+**무료 · 시험판 1.3.1**　수업 기록을 직접 편집하고 학생들이 어떤 순서로 활동했는지 살펴보세요.
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| **Windows · x64** | [**Windows용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Windows-x64.exe) | EXE를 열어 현재 사용자 계정에 설치하세요. |
-| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
-| **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Windows · x64** | [**Windows용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Windows-x64.exe) | EXE를 열어 현재 사용자 계정에 설치하세요. |
+| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
 Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 칩 또는 프로세서를 확인하세요.
 
 > 시험판은 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. Windows 실기기 검증은 진행 전입니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.0 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/SHA256SUMS.txt)
+[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.1 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/SHA256SUMS.txt)
 
 ## 화면 둘러보기
 
@@ -37,22 +37,24 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 | 필요한 행을 찾고, 여러 값을 골라 표를 정리합니다. | 한 케이스의 활동 순서와 반복을 확인합니다. |
 | **집단 비교** | **활동 상세** |
 | [![같은 위치의 활동을 나란히 배치한 A와 B의 지도](./comparison.png)](./comparison.png) | [![활동을 선택해 해당 케이스와 횟수를 보는 화면](./activity.png)](./activity.png) |
-| 같은 활동에서 두 집단이 어디로 이동했는지 비교합니다. | 선택한 활동을 한 케이스와 횟수를 확인합니다. |
+| 같은 활동에서 두 집단이 어디로 이동했는지 비교합니다. | 선택한 활동이 나타난 케이스와 횟수를 확인합니다. |
 
-<details>
-<summary><strong>학습자 분포도 보기</strong></summary>
+### 수업이 진행되면서 어떤 활동으로 이동했을까요?
 
-얼마나 많은 활동을 했는지, 활동의 종류는 얼마나 다양했는지 함께 살펴봅니다.
+왼쪽 **학습 흐름 → 학습 애니메이션**에서 재생을 누르세요. 주차별로 각 학습자의 마지막 활동 위치가 바뀝니다. 원하는 시점에서 멈춘 뒤 점을 선택해 해당 기록을 열 수 있습니다.
 
-[![활동 수와 종류를 기준으로 그린 학습자 분포](./learners.png)](./learners.png)
+[![주차에 따라 학습자의 활동 위치가 바뀌는 학습 애니메이션](./animation.png)](./animation.png)
 
-</details>
+| **히트맵** | **학습자 분포** |
+| --- | --- |
+| [![학습자별로 각 활동에 머문 시간을 비교하는 히트맵](./heatmap.png)](./heatmap.png) | [![활동 수와 종류를 기준으로 그린 학습자 분포](./learners.png)](./learners.png) |
+| 같은 활동에 머문 시간을 색으로 비교합니다. | 참여한 활동의 종류와 횟수를 함께 살펴봅니다. |
 
 ## 처음 사용하기
 
 1. **전처리** 탭에 엑셀 또는 CSV 파일을 놓습니다. 먼저 둘러보고 싶다면 **분석** 탭에서 예시 데이터를 선택할 수 있습니다.
 2. **작업표**에서 필터와 정렬, 찾기·바꾸기, 채우기, 수식을 사용합니다. AI를 연결한 경우 질문으로 정리 방법을 요청하고 적용 전후를 비교해 보세요.
-3. **분석**에서 한 경로를 구분할 값과 활동명, 시각을 확인합니다. 왼쪽 **학습 흐름** 메뉴에서 전체 흐름과 개별 흐름, 히트맵을 오갈 수 있습니다.
+3. **분석**에서 한 경로를 구분할 값과 활동명, 시각을 확인합니다. 왼쪽 **학습 흐름** 메뉴에서 전체 흐름, 개별 흐름, 히트맵, 학습 애니메이션을 오갈 수 있습니다.
 4. **결과 다운로드**로 정리한 엑셀이나 이벤트 로그 CSV를 저장합니다. 톱니바퀴 **설정 → 결과 저장 위치**에서 기본 폴더를 고를 수 있습니다.
 
 ## 자주 묻는 질문
@@ -74,7 +76,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.0-2#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.1#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
 
 </details>
 

@@ -13,8 +13,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Eduprocess · 학습 흐름을 한눈에</title>
   <link rel="icon" type="image/svg+xml" href="coral.svg">
-  <link rel="stylesheet" href="site.css?v=130-2">
-  <script src="site.js?v=130-2" defer></script>
+  <link rel="stylesheet" href="site.css?v=131">
+  <script src="site.js?v=131" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -45,17 +45,17 @@
         <h1 id="title">수업 기록에서<br><em>학습 흐름을</em> 한눈에.</h1>
         <p>엑셀과 CSV로 쌓인 수업 기록을 정리하고,<br class="wide"> 학생들이 어떤 순서로 활동했는지 지도에서 확인하세요.</p>
         <div class="actions" role="group" aria-label="무료 다운로드">
-          <a class="button" data-download="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Windows-x64.exe" aria-label="Windows x64용 EXE 다운로드">
+          <a class="button" data-download="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Windows-x64.exe" aria-label="Windows x64용 EXE 다운로드">
             <strong>Windows</strong><small>x64 · EXE</small><svg aria-hidden="true"><use href="#download"/></svg>
           </a>
-          <a class="button" data-download="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-arm64.zip" aria-label="Mac M 시리즈 Apple Silicon용 ZIP 다운로드">
+          <a class="button" data-download="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-arm64.zip" aria-label="Mac M 시리즈 Apple Silicon용 ZIP 다운로드">
             <strong>Mac</strong><small>M 시리즈 · ZIP</small><svg aria-hidden="true"><use href="#download"/></svg>
           </a>
-          <a class="button" data-download="intel" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-x64.zip" aria-label="Intel Mac용 ZIP 다운로드">
+          <a class="button" data-download="intel" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-x64.zip" aria-label="Intel Mac용 ZIP 다운로드">
             <strong>Mac</strong><small>Intel · ZIP</small><svg aria-hidden="true"><use href="#download"/></svg>
           </a>
         </div>
-        <div class="compat"><span>무료</span><span data-version>시험판 v1.3.0</span><a href="#install">설치 방법</a><a href="#tour">화면 미리보기</a></div>
+        <div class="compat"><span>무료</span><span data-version>시험판 v1.3.1</span><a href="#install">설치 방법</a><a href="#tour">화면 미리보기</a></div>
         <p class="beta" data-beta>시험판은 운영체제의 보안 설정에 따라 실행이 제한될 수 있습니다.</p>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -89,6 +89,8 @@
     <section class="wrap preview" id="tour" aria-label="앱 미리보기">
       <div class="switcher" role="tablist" aria-label="미리 볼 기능">
         <button role="tab" type="button" aria-selected="true" id="tab-flow" aria-controls="panel" data-id="flow">전체 흐름</button>
+        <button role="tab" type="button" aria-selected="false" id="tab-animation" aria-controls="panel" tabindex="-1" data-id="animation">학습 애니메이션</button>
+        <button role="tab" type="button" aria-selected="false" id="tab-heatmap" aria-controls="panel" tabindex="-1" data-id="heatmap">히트맵</button>
         <button role="tab" type="button" aria-selected="false" id="tab-activity" aria-controls="panel" tabindex="-1" data-id="activity">활동별 기록</button>
         <button role="tab" type="button" aria-selected="false" id="tab-individual" aria-controls="panel" tabindex="-1" data-id="individual">개별 흐름</button>
         <button role="tab" type="button" aria-selected="false" id="tab-comparison" aria-controls="panel" tabindex="-1" data-id="comparison">집단 비교</button>
@@ -98,7 +100,7 @@
       <figure role="tabpanel" id="panel" aria-labelledby="tab-flow" tabindex="0">
         <div class="window">
           <div class="chrome"><span aria-hidden="true"><i></i><i></i><i></i></span>Eduprocess<button type="button" id="enlarge" aria-label="화면 크게 보기"><svg aria-hidden="true"><use href="#expand"/></svg></button></div>
-          <img src="flow.png" width="1440" height="888" id="preview" alt="수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도">
+          <img src="flow.png?v=131" width="1440" height="888" id="preview" alt="수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도">
         </div>
         <figcaption aria-live="polite">진단 평가부터 문제 풀이까지, 학생들이 자주 오간 활동을 따라가 보세요.</figcaption>
       </figure>
@@ -116,26 +118,26 @@
     <div>
       <span class="kicker">DOWNLOAD</span>
       <h2 id="install-title">설치 파일 선택</h2>
-      <p class="release"><span data-version>시험판 v1.3.0</span> · 무료</p>
+      <p class="release"><span data-version>시험판 v1.3.1</span> · 무료</p>
       <div class="downloads">
-        <a class="package" data-platform="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-arm64.zip">
+        <a class="package" data-platform="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-arm64.zip">
           <span><strong>Mac · Apple Silicon</strong><small>M 시리즈</small></span>
           <span class="meta">ZIP</span>
           <svg aria-hidden="true"><use href="#download"/></svg>
         </a>
-        <a class="package" data-platform="intel" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Mac-x64.zip">
+        <a class="package" data-platform="intel" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Mac-x64.zip">
           <span><strong>Mac · Intel</strong><small>Intel 프로세서</small></span>
           <span class="meta">ZIP</span>
           <svg aria-hidden="true"><use href="#download"/></svg>
         </a>
-        <a class="package" data-platform="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/Eduprocess-Windows-x64.exe">
+        <a class="package" data-platform="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/Eduprocess-Windows-x64.exe">
           <span><strong>Windows</strong><small>64비트 · x64</small></span>
           <span class="meta">EXE</span>
           <svg aria-hidden="true"><use href="#download"/></svg>
         </a>
       </div>
       <details class="checks"><summary>설치 파일 확인</summary>
-        <a href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.0/SHA256SUMS.txt" id="checksum">SHA-256 목록 내려받기</a>
+        <a href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.1/SHA256SUMS.txt" id="checksum">SHA-256 목록 내려받기</a>
       </details>
     </div>
     <div class="guide">
