@@ -1,11 +1,18 @@
-/* Fit the preprocessing tab to the window. The analysis tab keeps its own layout. */
-.desktop-home:has(.dh-main>[role=tabpanel]:not([hidden]) .dh-drop){
+/* Both tabs share the same header, title baseline and footer. */
+.desktop-home{
   height:100dvh;min-height:0;
+  & .dh-top,& .dh-bottom{flex:none}
   & .dh-main{display:flex;flex-direction:column;min-height:0;margin-block:clamp(14px,4vh,48px) clamp(12px,3vh,32px)}
   & .dh-main>[role=tabpanel]:not([hidden]), & .dh-recent{
     display:flex;flex-direction:column;flex:1;min-height:0
   }
-  & .dh-heading{margin-bottom:clamp(12px,2.6vh,25px)}
+  & .dh-heading{flex:none;min-height:44px;margin-bottom:clamp(12px,2.6vh,25px)}
+  & .dh-analysis-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px;margin:-5px}
+  & .dh-analysis-content .dh-recent .dh-section-heading{margin-top:0}
+  & .dh-analysis-content>.dh-section-heading{margin:clamp(14px,3vh,28px) 0 12px}
+  @media(max-height:760px){
+    & .dh-examples button{min-height:80px;padding-block:12px}
+  }
   & .dh-drop{min-height:0;flex:0 0 clamp(180px,30vh,300px);padding:12px 20px}
   & .dh-recent .dh-section-heading{margin:clamp(12px,3vh,28px) 0 12px}
   & .dh-list{overflow-y:auto;overscroll-behavior:contain;min-height:0}
@@ -18,7 +25,8 @@
     & .dh-empty,& .dh-work{padding-block:12px}
   }
   @media(max-height:600px){
-    & .dh-main{margin-block:10px}
+    & .dh-top,& .dh-bottom{flex:none}
+  & .dh-main{margin-block:10px}
     & .dh-drop{flex-basis:96px;flex-direction:row;gap:16px}
     & .dh-upload-icon{display:none}
     & .dh-primary{margin-top:0}
