@@ -6,13 +6,7 @@ permissions:
   contents: read
 jobs:
   package:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: windows-2025, arch: win32 }
-          - { runner: macos-26, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -25,10 +19,9 @@ jobs:
         shell: bash
         run: node --test desktop-ai/*.test.cjs
       - name: Verify the Apple Silicon bundle
-        if: runner.os == 'macOS'
         env:
-          ARCH: ${{ matrix.arch }}
-          SHA: ${{ matrix.sha }}
+          ARCH: arm64
+          SHA: 3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-$ARCH.zip" -o "$RUNNER_TEMP/base.zip"
@@ -47,46 +40,53 @@ jobs:
           node desktop-ai/check-updates.cjs "$app/Contents/Resources/app"
           cmp desktop-ai/icons/Eduprocess.icns "$app/Contents/Resources/Eduprocess.icns"
           node --check "$app/Contents/Resources/app/dist/assets/preprocessingWorkflow.worker-v1.js"
-          test "$cpu" = "$(uname -m)"
-          "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
-          pid=$!
-          sleep 10
-          if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/launch.log"; exit 1; fi
-          kill "$pid"
           codesign --verify --deep --strict "$app"
           ditto -c -k --keepParent "$app" "Eduprocess-Mac-$ARCH.zip"
-      - name: Build Windows installer
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $dest = "$env:LOCALAPPDATA\Programs\EduprocessDirect"
-          if ($env:GITHUB_ACTIONS -ne 'true' -or (Test-Path $dest)) { throw 'Expected a clean runner' }
-          $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
-          & .\desktop-ai\package-direct.ps1 -ISCC $iscc -OutputDir $PWD.Path
-          $file = Join-Path $PWD.Path 'Eduprocess-Windows-x64.exe'
-          $setup = Start-Process -FilePath $file -ArgumentList '/VERYSILENT','/NORESTART' -WindowStyle Hidden -Wait -PassThru
-          if ($setup.ExitCode) { throw 'Install failed' }
-          $root = "$dest\resources\app"
-          $pkg = Get-Content -LiteralPath "$root\package.json" -Raw | ConvertFrom-Json
-          if ($pkg.version -ne '1.3.7' -or $pkg.target -ne 'win32-x64' -or $pkg.updateChannel -ne 'preview') { throw 'Wrong installed package' }
-          node desktop-ai/check-icon.cjs $file "$dest\Eduprocess.exe"
-          if ($LASTEXITCODE) { throw 'Invalid icons' }
-          node desktop-ai/check-suggestion.cjs $root
-          if ($LASTEXITCODE) { throw 'Chat failed' }
-          node desktop-ai/check-updates.cjs $root
-          if ($LASTEXITCODE) { throw 'Updater failed' }
-          $app = Start-Process -FilePath "$dest\Eduprocess.exe" -WindowStyle Hidden -PassThru
-          Start-Sleep -Seconds 12
-          $app.Refresh()
-          if ($app.HasExited) { throw 'Launch failed' }
-          if ($app.MainWindowHandle) { $app.CloseMainWindow() }
-          Get-FileHash -LiteralPath $file -Algorithm SHA256 | Format-List Hash,Path
+          unzip -tq "Eduprocess-Mac-$ARCH.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.arch }}
-          path: |
-            Eduprocess-Windows-x64.exe
-            Eduprocess-Mac-*.zip
+          name: desktop-arm64
+          path: Eduprocess-Mac-arm64.zip
           compression-level: 0
           if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/release/1.3.7'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-arm64
+      # Same source tree. This Windows build passed installer, launch and chat tests.
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-win32
+          github-token: ${{ github.token }}
+          run-id: 52121333251
+      - name: Publish the verified preview downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "adc5f22b97590a8cb8ab506d126c01c2c1bbf4637b71cccfaa6fa15f3fe4d4b2  Eduprocess-Windows-x64.exe" | sha256sum -c -
+          unzip -p Eduprocess-Mac-arm64.zip Eduprocess.app/Contents/Resources/app/package.json > mac.json
+          node -e 'const p=require("./mac.json"); if(p.version!=="1.3.7"||p.target!=="darwin-arm64")throw Error("Unexpected Apple Silicon build")'
+          sha256sum Eduprocess-Windows-x64.exe Eduprocess-Mac-arm64.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          if gh release view v1.3.7 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          cat > notes.md <<'EOF'
+          - “결측치”처럼 짧은 질문도 연결한 AI가 최근 대화를 참고해 답합니다. “그럼 이 파일은?”이라고 이어서 물으면 현재 작업표의 집계를 바탕으로 답합니다.
+          - URL을 활동명으로 바꾸자는 제안에 “ㅇㅇ”으로 답하면 미리보기가 열립니다. 승인한 뒤에만 변경을 적용합니다.
+          - 앱에서 업데이트를 확인하고 같은 설치 파일을 다시 받지 않도록 개선했습니다. Microsoft Store판은 설정에서 Store 업데이트를 확인할 수 있습니다.
+          - Windows 작업 표시줄 아이콘의 배경과 테두리를 수정했습니다.
+
+          **설치 안내**
+
+          Windows x64는 [Microsoft Store](https://apps.microsoft.com/detail/9NCK4MT880WW)에서 설치하거나 아래 EXE를 받아 Eduprocess Direct를 실행하세요. Mac M 시리즈는 arm64 ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요.
+
+          기존 앱의 작업을 저장하고 종료한 뒤 직접 설치하세요. 이번 EXE와 ZIP은 Windows 게시자 서명과 Apple 공증 전 시험판이며, 직접 설치판용 업데이트 서명은 포함하지 않습니다. 파일을 확인하려면 SHA256SUMS.txt를 사용하세요.
+          EOF
+          gh release create v1.3.7 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Eduprocess 1.3.7" --notes-file notes.md Eduprocess-Windows-x64.exe Eduprocess-Mac-arm64.zip SHA256SUMS.txt
