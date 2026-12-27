@@ -2,12 +2,14 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
-const src = process.argv[2]
-const dst = path.join(process.env.LOCALAPPDATA,'Programs','Eduprocess-AI-1.3.2','resources','app')
+const src = path.resolve(process.argv[2])
+const dst = path.resolve(process.argv[3])
+assert.notEqual(fs.realpathSync(src),fs.realpathSync(dst),'Use a separate preview copy')
 const pkg = require(path.join(src,'package.json'))
 assert.equal(pkg.version,'1.3.2')
-assert.equal(pkg.target,'win32-x64')
-assert.equal(pkg.updateChannel,'store')
+assert(['win32-x64','darwin-arm64','darwin-x64'].includes(pkg.target))
+assert(['store','preview','stable'].includes(pkg.updateChannel))
+assert.deepEqual(require(path.join(dst,'package.json')),pkg)
 const files = new Map()
 function edit(name, pairs) {
   let code = fs.readFileSync(path.join(src,name),'utf8')
@@ -32,7 +34,7 @@ edit('preload.cjs',[
 ])
 edit('host.cjs',[
   ['K1=e=>e.toLowerCase()', 'K1=e=>e.endsWith("codex-x86_64-pc-windows-msvc.exe")||e.toLowerCase()'],
-  ['async function YT(e){','async function YT(e){if(tn)return require("./client.cjs").resolveClient(e,si.candidates(e),QT,XT[e]);'],
+  ['for(let n of t)try{let r=await(0,nn.stat)(n);if(tn){if(r.isFile()&&/\\.exe$/i.test(n))return n;continue}if(r.isFile()&&(r.uid===0||r.uid===process.getuid?.())&&!(r.mode&18)&&r.mode&73)return n}catch{}', 'return require("./client.cjs").resolveClient(e,t,QT,XT[e]);'],
   ['let u=await t(a,o==="claude"?["auth"', 'try{let u=await t(a,o==="claude"?["auth"'],
   ['"unavailable",version:l}}catch{return{status:"unavailable"}}}', '"unavailable",version:l}}catch{return{status:"unavailable",version:l}}}catch{return{status:"unavailable"}}}']
 ])
@@ -58,7 +60,7 @@ edit(ui,[
   ['P("요청 접수 · 처리 중에도 계속 대화할 수 있어요.","Request received · You can keep talking while it is processed.")','P("요청 접수","Request received")'],
   ['u.jsx("p",{className:"ep-ai-note",children:r("보내기를 누르면 요청과 관련 대화, 열 이름, 통계가 선택한 서비스로 바로 전송됩니다. 개인정보는 입력하지 마세요. 본인 계정의 사용량과 요금이 적용됩니다.","When you send a request, it goes directly to the selected service with relevant chat, field names and statistics. Leave out personal data. Your account’s usage and billing terms apply.")}),',''],
   ['d(A),f("")}catch{g.current===S','d(A),f("");return A}catch{g.current===S'],
-  ['if(m)return;v(S);const E=S===','if(m)return;v(S);if(A==="install"){try{f("");const result=await window.eduInstallClient(S);const state=(await w())?.[S];if(!state)return;const name=zf(S)+" ";if(state.status==="ready"||state.status==="signed-out")f(name+r("설치 확인 완료","installation verified"));else if(state.status==="outdated"&&result==="done")f(name+r("설치됨 · 이 버전은 필요한 기능을 지원하지 않습니다.","installed · required features are unavailable."));else if(state.status==="unavailable")f(name+r("상태를 다시 확인해 주세요.","status unavailable. Please refresh."));else f(result==="no-winget"?r("Windows 앱 설치 관리자(WinGet)가 필요합니다.","Windows App Installer (WinGet) is required."):r("설치 또는 업데이트를 완료하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.","Installation or update failed. Check your connection and retry."))}catch{f(r("설치 결과를 확인하지 못했습니다.","Could not verify installation."))}finally{v(void 0)}return}const E=S==='],
+  ['if(m)return;v(S);const E=S===','if(m)return;v(S);if(A==="install"){try{f("");const result=await window.eduInstallClient(S);const state=(await w())?.[S];if(!state)return;const name=zf(S)+" ";if(state.status==="ready"||state.status==="signed-out")f(name+r("설치 확인 완료","installation verified"));else if(state.status==="outdated"&&result==="done")f(name+r("설치됨 · 이 버전은 필요한 기능을 지원하지 않습니다.","installed · required features are unavailable."));else if(state.status==="unavailable")f(name+r("상태를 다시 확인해 주세요.","status unavailable. Please refresh."));else f(result==="no-brew"?r("Homebrew ?? ? ?? ?????.","Install Homebrew and try again."):result==="no-winget"?r("Windows 앱 설치 관리자(WinGet)가 필요합니다.","Windows App Installer (WinGet) is required."):r("설치 또는 업데이트를 완료하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.","Installation or update failed. Check your connection and retry."))}catch{f(r("설치 결과를 확인하지 못했습니다.","Could not verify installation."))}finally{v(void 0)}return}const E=S==='],
   ['(A==null?void 0:A.status)==="signed-out"&&((I=', 'A?.version&&r("설치됨 · ","Installed · "),(A==null?void 0:A.status)==="signed-out"&&((I='],
   ['A?b[A.status]:c?', 'A?.status==="unavailable"&&A.version?r("로그인 확인 불가","Sign-in unknown"):A?b[A.status]:c?'],
   ['?"login":"install";return u.jsxs("div",{className:"ep-ai-row"', '?"login":A?.status==="unavailable"?"check":"install",label=m===S?(E==="login"?r("로그인 중…","Signing in…"):A.status==="outdated"?r("업데이트 중…","Updating…"):r("설치 중…","Installing…")):E==="login"?r("로그인","Sign in"):E==="check"?r("다시 확인","Retry"):A?.status==="outdated"?r("자동 업데이트","Update"):r("자동 설치","Install");return u.jsxs("div",{className:"ep-ai-row"'],
@@ -125,5 +127,8 @@ dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88
 `)
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
+if(pkg.target.startsWith('darwin-')){
+  edit('updates.cjs',[['let enabled=true;', 'let enabled=false;']])
+}
 for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)
 fs.copyFileSync(path.join(__dirname,'client.cjs'),path.join(dst,'client.cjs'))

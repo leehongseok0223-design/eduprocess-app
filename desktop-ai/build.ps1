@@ -6,7 +6,7 @@ $destination = Join-Path $env:LOCALAPPDATA 'Programs\Eduprocess-AI-1.3.2'
 if (!(Test-Path -LiteralPath $destination)) {
     Copy-Item -LiteralPath $source -Destination $destination -Recurse
 }
-node "$PSScriptRoot\build.cjs" "$source\resources\app"
+node "$PSScriptRoot\build.cjs" "$source\resources\app" "$destination\resources\app"
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 $desktop = [Environment]::GetFolderPath('Desktop')
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$desktop\Eduprocess AI Preview.lnk")

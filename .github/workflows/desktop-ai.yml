@@ -1,0 +1,46 @@
+name: Desktop AI preview
+on:
+  push:
+    branches: [feature/unified-desktop-ai, main]
+    paths: ['desktop-ai/**', '.github/workflows/desktop-ai.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, arch: win32 }
+          - { runner: macos-15-intel, arch: x64, sha: '8c504405a0607748f9d45a3ec7a59896fdfc279d584f134a917ab74701d95b13' }
+          - { runner: macos-26, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test shared logic
+        shell: bash
+        run: node --test desktop-ai/*.test.cjs
+      - name: Build and launch the Mac preview
+        if: runner.os == 'macOS'
+        env:
+          ARCH: ${{ matrix.arch }}
+          SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-$ARCH.zip" -o "$RUNNER_TEMP/base.zip"
+          echo "$SHA  $RUNNER_TEMP/base.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/base"
+          app="$RUNNER_TEMP/Preview.app"
+          bash desktop-ai/build-mac.sh "$RUNNER_TEMP/base/Eduprocess.app" "$app"
+          for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
+            node --check "$file"
+          done
+          "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
+          pid=$!
+          sleep 10
+          if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/launch.log"; exit 1; fi
+          kill "$pid"

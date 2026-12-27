@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+source_app="${1:-/Applications/Eduprocess.app}"
+dest="${2:-$HOME/Applications/Eduprocess AI Preview.app}"
+[[ "$(uname -s)" == Darwin && "$dest" == /*.app && ! -e "$dest" && ! -L "$dest" ]] || {
+  echo "Use macOS and a new absolute output path ending in .app" >&2
+  exit 1
+}
+command -v node >/dev/null
+codesign --verify --deep --strict "$source_app"
+mkdir -p "$(dirname "$dest")"
+stage="$(mktemp -d "$(dirname "$dest")/.edu-preview.XXXXXXXX")"
+copy="$stage/Eduprocess AI Preview.app"
+ditto "$source_app" "$copy"
+node "$here/build.cjs" "$source_app/Contents/Resources/app" "$copy/Contents/Resources/app"
+# Keep embedded frameworks intact. Sign just the modified preview bundle locally.
+codesign --force --sign - "$copy"
+codesign --verify --deep --strict "$copy"
+mv "$copy" "$dest"
+rmdir "$stage"
+printf '%s\n' "$dest"
