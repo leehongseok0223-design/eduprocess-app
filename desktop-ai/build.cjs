@@ -12,7 +12,7 @@ assert(['store','preview','stable'].includes(pkg.updateChannel))
 assert.deepEqual(require(path.join(dst,'package.json')),pkg)
 const release = process.argv[4] === '--release'
 const files = new Map()
-if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.3'}))
+if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.4'}))
 function edit(name, pairs) {
   let code = files.get(name) ?? fs.readFileSync(path.join(src,name),'utf8')
   for (const [before,after] of pairs) {
@@ -52,6 +52,9 @@ const landing = 'dist/assets/DesktopLanding-7xdl5JBY.css'
 files.set(landing,fs.readFileSync(path.join(src,landing),'utf8')+fs.readFileSync(path.join(__dirname,'landing.css'),'utf8'))
 const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
+  // Show only the active assistant. Keep the switch and its accessible label.
+  ['qa?u.jsxs("button",{type:"button",className:"ep-ai-switch"', 'qa?u.jsx("button",{type:"button",className:"ep-ai-switch"'],
+  ['children:[V==="manual"?P("NIMO AI와 함께 살펴보기","Explore with NIMO AI"):"NIMO AI · "+_2(V,m),u.jsx("span",{"aria-hidden":"true",children:"⌄"})]', 'children:_2(V,m)'],
   // Show the local sheet values. Keep the AI request, evidence export and redaction helpers intact.
   [',c=dn&&s?dM({headers:o,rows:d}):void 0,l=n==="workflow-worker-cancelled"',',l=n==="workflow-worker-cancelled"'],
   ['const I=R.useMemo(()=>Qa(e.headers,t.transformations),[e.headers,t.transformations]),M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),T=R.useMemo(()=>dn?dM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map','const M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),j=m.caseColumns.map'],
@@ -168,6 +171,9 @@ files.set(stylesheet,files.get(stylesheet)+`
 }
 .wf .wf-coach-heading>.wf-summary-trigger{white-space:nowrap;font-size:13px;font-weight:600;color:#245575;background:#edf6fd;border:1px solid #bbd3e4;padding:6px 11px;border-radius:8px}
 .wf .wf-coach-heading>.wf-summary-trigger:hover{background:#dfeffc}
+.wf .wf-sheet-review .research-counts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 10px}
+.wf .wf-sheet-review .wf-actions button:first-child:not(:only-child){color:white;background:#245575;border-color:#245575}
+.wf .wf-sheet-review .wf-actions button:first-child:not(:only-child):hover{background:#163e5d}
 dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88dvh;padding:0;border:0;border-radius:16px;box-shadow:0 18px 64px #173a5130;background:white;color:#183e53}
 .wf-summary-dialog::backdrop{background:#132f464d}
 .wf-summary-dialog .wf-shared-note{position:static;width:100%;max-height:66dvh;box-sizing:border-box;padding:22px;border:0;box-shadow:none}
@@ -188,6 +194,8 @@ require('./sidebar.cjs')(edit,ui)
 files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
+require('./patch-sheet-chat.cjs')(files,ui)
+require('./patch-download.cjs')(edit,ui,stylesheet)
 require('./patch-news.cjs')(edit,ui,files,stylesheet,dst)
 for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)
 fs.copyFileSync(path.join(__dirname,'client.cjs'),path.join(dst,'client.cjs'))

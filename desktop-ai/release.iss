@@ -1,7 +1,7 @@
 [Setup]
 AppId=EduprocessDirect
 AppName=Eduprocess
-AppVersion=1.3.3
+AppVersion=1.3.4
 DefaultDirName={localappdata}\Programs\EduprocessDirect
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible

@@ -14,7 +14,7 @@ jobs:
         include:
           - { runner: windows-2025, arch: win32 }
           - { runner: macos-15-intel, arch: x64, sha: '8c504405a0607748f9d45a3ec7a59896fdfc279d584f134a917ab74701d95b13' }
-          - { runner: macos-26, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
+          - { runner: macos-15-intel, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     steps:
@@ -24,7 +24,7 @@ jobs:
       - name: Test shared logic
         shell: bash
         run: node --test desktop-ai/*.test.cjs
-      - name: Build and launch the Mac preview
+      - name: Verify the Mac preview and launch the native build
         if: runner.os == 'macOS'
         env:
           ARCH: ${{ matrix.arch }}
@@ -39,6 +39,11 @@ jobs:
           for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
             node --check "$file"
           done
+          node --check "$app/Contents/Resources/app/dist/assets/preprocessingWorkflow.worker-v1.js"
+          if [[ "$ARCH" == arm64 ]]; then
+            lipo "$app/Contents/MacOS/Eduprocess" -verify_arch arm64
+            if [[ "$(uname -m)" != arm64 ]]; then exit 0; fi
+          fi
           "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
           pid=$!
           sleep 10
