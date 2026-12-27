@@ -46,6 +46,15 @@ edit('dist/assets/DesktopLanding-CYAwYT2V.js',[
 ])
 const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
+  // Show the local sheet values. Keep the AI request, evidence export and redaction helpers intact.
+  [',c=dn&&s?dM({headers:o,rows:d}):void 0,l=n==="workflow-worker-cancelled"',',l=n==="workflow-worker-cancelled"'],
+  [',T=R.useMemo(()=>dn?dM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map',',j=m.caseColumns.map'],
+  ['(c==null?void 0:c.get("c"+g,f[g]??""))??N2(f[g]??"",v).slice(0,256)','f[g]??""'],
+  ['Q=(T==null?void 0:T.get(me.id,ce))??(ce&&(I.has(me.id)||m.caseColumns.includes(me.id))?ia:N2(ce,me.name))','Q=ce'],
+  ['pge(An,t.headers,r,f.working,n,Ae)','An'],
+  ['Ae!=null&&Ae.has(lt)?ge?(dt=Ve[Ue])==null?void 0:dt[ft]:Ae.get(lt,((Et=Ve[Ue])==null?void 0:Et[ft])??""):oe.has(lt)?ia:N2(((ie=Ve[Ue])==null?void 0:ie[ft])??"",Te[ft])','Ve[Ue]?.[ft]??""'],
+  ['pt=ge?(Ae==null?void 0:Ae.get(Fe,Dt))??(oe.has(Fe)&&Dt?ia:N2(Dt,t.headers[Number(Fe.slice(1))])):Dt','pt=Dt'],
+  ['fr=ge&&Vt!==Yt?ie??A("현재 작업표의 Case ID","Current worksheet Case ID"):ge&&(Ae!=null&&Ae.has(Fe))?[ie&&Yt,sr,A("같은 Case ID는 같은 번호로 표시합니다. 원본 값은 유지됩니다.","Matching case IDs share a display number. Source values are unchanged.")].filter(Boolean).join(" · "):sr','fr=sr'],
   // Leave the desktop import page dedicated to file uploads. Keep File > Paste CSV on demand.
   ['u.jsxs("details",{className:"setup-alternatives",open:dn||void 0,','!dn&&u.jsxs("details",{className:"setup-alternatives",'],
   ['function NZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null);',
