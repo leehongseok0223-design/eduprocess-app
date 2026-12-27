@@ -2,7 +2,7 @@
 const pages = {
   animation:['주차별로 학습자가 마지막으로 참여한 활동을 재생하는 화면','왼쪽 학습 흐름에서 학습 애니메이션을 선택하고, 재생을 눌러 시간에 따른 변화를 살펴보세요.'],
   heatmap:['학습자와 활동별로 기록된 시간을 색으로 표시한 히트맵','같은 활동에 머문 시간이 학습자마다 어떻게 다른지 색으로 비교하세요.'],
-  sheet:['정리할 데이터를 여러 열의 조건으로 거르는 전처리 시트','열 머리글을 눌러 값을 찾고, 필요한 항목만 선택하세요.'],
+  sheet:['정리할 데이터를 여러 열의 조건으로 거르는 전처리 시트','열 머리글에서 필요한 값을 찾으세요. 변경을 적용한 뒤 시트 위의 다운로드 버튼으로 전체 시트를 Excel로 저장할 수 있습니다.'],
   comparison:['두 집단의 학습 경로와 실제 이동 횟수를 나란히 보여주는 화면','같은 활동 뒤에 A와 B에서 자주 이어진 행동을 비교하세요.'],
   flow:['수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도','진단 평가부터 문제 풀이까지, 학생들이 자주 오간 활동을 따라가 보세요.'],
   activity:['한 활동을 선택했을 때 참여한 케이스와 발생 횟수를 보여주는 화면','활동을 선택해 케이스별 횟수를 확인하세요.'],
@@ -149,7 +149,7 @@ const programs={
 const packages=[...document.querySelectorAll('[data-platform]')];
 const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
-const current='v1.3.3';
+const current='v1.3.4';
 let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{
