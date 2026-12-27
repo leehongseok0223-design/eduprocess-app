@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   package:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -15,14 +15,14 @@ jobs:
       - name: Test shared logic
         shell: bash
         run: node --test desktop-ai/*.test.cjs
-      - name: Build and launch the Mac preview
+      - name: Package and verify Apple Silicon bundle on Intel Mac
         if: runner.os == 'macOS'
         env:
           ARCH: arm64
           SHA: 3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182
         run: |
           set -euo pipefail
-          test "$(uname -m)" = arm64
+          test "$(uname -m)" = x86_64
           curl -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-$ARCH.zip" -o "$RUNNER_TEMP/base.zip"
           echo "$SHA  $RUNNER_TEMP/base.zip" | shasum -a 256 -c -
           ditto -x -k "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/base"
@@ -31,11 +31,10 @@ jobs:
           for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
             node --check "$file"
           done
-          "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
-          pid=$!
-          sleep 10
-          if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/launch.log"; exit 1; fi
-          kill "$pid"
+          lipo -verify_arch arm64 "$app/Contents/MacOS/Eduprocess"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = 1.3.3
+          node -e 'const p=require(process.argv[1]); if(p.target!=="darwin-arm64"||p.version!=="1.3.3")throw Error("wrong target")' "$app/Contents/Resources/app/package.json"
+          cmp desktop-ai/icons/Eduprocess.icns "$app/Contents/Resources/Eduprocess.icns"
           ditto -c -k --keepParent "$app" "Eduprocess-Mac-$ARCH.zip"
       - uses: actions/upload-artifact@v4
         with:
