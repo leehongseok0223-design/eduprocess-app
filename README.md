@@ -1,4 +1,4 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 내가 구독한 AI와 전처리부터 프로세스 맵까지. Codex 또는 Claude Code로 27행 중 3행을 제외하고 승인한 24행으로 학습 흐름을 확인합니다."></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png?v=134-ui" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름까지. 승인한 시트의 24행으로 만든 프로세스 맵입니다."></a>
 
 <p align="center">
   <a href="#eduprocess-다운로드"><strong>무료 다운로드 · Windows / Mac</strong></a>　·　
@@ -6,7 +6,7 @@
   <a href="https://leehongseok0223-design.github.io/eduprocess-app/edu-example.csv">예제 CSV 받기 ↓</a>
 </p>
 
-**Eduprocess**는 구독 중인 AI와 엑셀·CSV 수업 기록을 전처리하고, **승인한 작업표에서 바로 프로세스 맵**을 여는 무료 데스크톱 앱입니다.
+**Eduprocess**는 Codex 또는 Claude Code와 엑셀·CSV 수업 기록을 정리하는 무료 데스크톱 앱입니다. 승인한 시트를 **Excel로 내려받거나 프로세스 맵으로 열어** 학습 경로를 확인할 수 있습니다.
 
 ## 처음 사용하기
 
@@ -33,7 +33,13 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 
 [Claude Code로 같은 요청 보기](./claude-preview.png)
 
-### 3. 승인한 작업표에서 프로세스 맵 열기
+### 3. 전처리한 시트를 Excel로 저장하기
+
+시트 위 **첫 열 고정** 옆의 **다운로드**를 누르세요. 제외한 3행을 뺀 24행이 저장됩니다. 필터로 숨긴 행과 이름·학번도 포함되므로 공유하기 전에 확인하세요.
+
+[![승인 후 현재 시트 24행, 누적 제외 3행과 시트 위 다운로드 버튼](./sheet.png)](./sheet.png)
+
+### 4. 열 확인 후 프로세스 맵 열기
 
 **확정하고 맵 보기**를 누르면 [열 역할 확인](./column-review.png) 화면이 열립니다. 케이스 ID, 활동명, 시작·종료 시각을 확인한 뒤 같은 버튼을 한 번 더 누르세요. 파일을 다시 올릴 필요 없이 맵이 열립니다.
 
@@ -54,9 +60,8 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 | **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 스토어에서 설치하고 업데이트합니다. |
 | **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
 | **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
-| **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
-Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 칩 또는 프로세서를 확인하세요.
+Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 확인하세요.
 
 > 직접 받는 ZIP과 EXE는 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
@@ -67,7 +72,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 앱의 **분석** 탭에서 수학 수업 예시를 열면 개별 경로, 집단 비교, 학습 애니메이션까지 볼 수 있습니다.
 
 <details>
-<summary><strong>분석 화면 8개 펼치기</strong></summary>
+<summary><strong>전처리와 분석 화면 12개 펼치기</strong></summary>
 
 ### 어떤 활동 다음에 과제를 제출했을까요?
 
@@ -75,10 +80,12 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 
 [![전체 학습 흐름과 활동 사이의 연결](./flow.png)](./flow.png)
 
+같은 수학 수업 예제에서 [전체 전이](./flow.png)는 현재 맵의 연결 10개를 모두 보여 줍니다. [주요 전이](./flow-main.png)는 각 활동에서 가장 자주 들어오고 나가는 연결 9개를 남깁니다. [두 화면 전환해 보기 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#analysis)
+
 | **전처리** | **개별 흐름** |
 | --- | --- |
-| [![작업표의 열 필터와 값 검색](./sheet.png)](./sheet.png) | [![하나의 학습 경로와 활동별 횟수](./individual.png)](./individual.png) |
-| 필요한 행을 찾고, 여러 값을 골라 표를 정리합니다. | 한 케이스의 활동 순서와 반복을 확인합니다. |
+| [![Codex 대화와 승인한 작업표의 다운로드 버튼](./codex-sheet.png)](./codex-sheet.png) | [![하나의 학습 경로와 활동별 횟수](./individual.png)](./individual.png) |
+| 승인한 작업표를 Excel로 내려받습니다. | 한 케이스의 활동 순서와 반복을 확인합니다. |
 | **집단 비교** | **활동 상세** |
 | [![같은 위치의 활동을 나란히 배치한 A와 B의 지도](./comparison.png)](./comparison.png) | [![활동을 선택해 해당 케이스와 횟수를 보는 화면](./activity.png)](./activity.png) |
 | 같은 활동에서 두 집단이 어디로 이동했는지 비교합니다. | 선택한 활동이 나타난 케이스와 횟수를 확인합니다. |
@@ -93,6 +100,12 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 | --- | --- |
 | [![학습자별로 각 활동에 머문 시간을 비교하는 히트맵](./heatmap.png)](./heatmap.png) | [![활동 수와 종류를 기준으로 그린 학습자 분포](./learners.png)](./learners.png) |
 | 같은 활동에 머문 시간을 색으로 비교합니다. | 참여한 활동의 종류와 횟수를 함께 살펴봅니다. |
+| **경로 패턴** | **전이 표** |
+| [![120개 케이스에서 찾은 경로 9가지](./variants.png)](./variants.png) | [![활동 사이의 전이 건수와 확률](./transitions.png)](./transitions.png) |
+| 같은 순서로 활동한 케이스를 묶어 봅니다. | 다음 활동으로 이어진 횟수와 확률을 비교합니다. |
+| **개별 기록** | **시각화 모음집** |
+| [![날짜별 학습자 기록과 타임라인](./cases.png)](./cases.png) | [![학습자별 활동 순서를 색으로 표시한 화면](./gallery.png)](./gallery.png) |
+| 날짜를 선택해 그날의 활동을 확인합니다. | 학습자별 행동 순서를 색으로 비교합니다. |
 
 </details>
 
@@ -129,7 +142,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 배포하는 1.3.4은 수동 설치용입니다. 기존 앱을 종료하고 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 받은 시험판을 업데이트하려면 기존 앱을 종료하고 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
 
 </details>
 
