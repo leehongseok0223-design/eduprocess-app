@@ -44,6 +44,8 @@ edit('dist/assets/DesktopLanding-CYAwYT2V.js',[
    'x.length===0?s.jsxs("div",{className:"dh-empty",children:[s.jsx("span",{className:"dh-symbol",children:s.jsx(ce,{size:22,"aria-hidden":"true"})}),s.jsx("span",{children:a("아직 저장된 작업표가 없습니다.","No saved worksheets yet.")})]}):s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))'],
   ['):r?null:s.jsxs("div",{className:"dh-empty"','):s.jsxs("div",{className:"dh-empty"']
 ])
+const landing = 'dist/assets/DesktopLanding-7xdl5JBY.css'
+files.set(landing,fs.readFileSync(path.join(src,landing),'utf8')+fs.readFileSync(path.join(__dirname,'landing.css'),'utf8'))
 const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
   // Show the local sheet values. Keep the AI request, evidence export and redaction helpers intact.

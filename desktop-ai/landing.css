@@ -1,0 +1,27 @@
+/* Fit the preprocessing tab to the window. The analysis tab keeps its own layout. */
+.desktop-home:has(.dh-main>[role=tabpanel]:not([hidden]) .dh-drop){
+  height:100dvh;min-height:0;
+  & .dh-main{display:flex;flex-direction:column;min-height:0;margin-block:clamp(14px,4vh,48px) clamp(12px,3vh,32px)}
+  & .dh-main>[role=tabpanel]:not([hidden]), & .dh-recent{
+    display:flex;flex-direction:column;flex:1;min-height:0
+  }
+  & .dh-heading{margin-bottom:clamp(12px,2.6vh,25px)}
+  & .dh-drop{min-height:0;flex:0 0 clamp(180px,30vh,300px);padding:12px 20px}
+  & .dh-recent .dh-section-heading{margin:clamp(12px,3vh,28px) 0 12px}
+  & .dh-list{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+  & .dh-work:focus-visible{outline-offset:-3px}
+  & .dh-bottom{padding-block:clamp(8px,1.6vh,21px)}
+  @media(max-height:720px){
+    & .dh-upload-icon{height:44px;width:44px;margin-bottom:8px}
+    & .dh-upload-icon svg{width:26px}
+    & .dh-primary{margin-top:12px}
+    & .dh-empty,& .dh-work{padding-block:12px}
+  }
+  @media(max-height:600px){
+    & .dh-main{margin-block:10px}
+    & .dh-drop{flex-basis:96px;flex-direction:row;gap:16px}
+    & .dh-upload-icon{display:none}
+    & .dh-primary{margin-top:0}
+    & .dh-drop h2{font-size:16px}
+  }
+}
