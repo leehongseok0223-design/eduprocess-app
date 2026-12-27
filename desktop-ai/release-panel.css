@@ -1,0 +1,30 @@
+dialog.edu-release{
+  width:min(420px,94vw);max-height:92dvh;box-sizing:border-box;margin:auto;padding:0;
+  border:0;border-radius:24px;background:white;color:#233d4d;box-shadow:0 18px 72px #142c4040;
+  font:14px/1.6 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain
+}
+.edu-release::backdrop{background:#17304065;backdrop-filter:blur(4px)}
+.edu-release .edu-sky{
+  height:clamp(76px,19vh,145px);display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse 36% 42% at 6% 110%,white 99%,transparent 100%),
+    radial-gradient(ellipse 40% 26% at 50% 111%,white 99%,transparent 100%),
+    radial-gradient(ellipse 34% 45% at 97% 115%,white 99%,transparent 100%),
+    linear-gradient(#f8cf63,#ffeca5)
+}
+.edu-sky span{font-size:clamp(44px,11vh,82px);line-height:1}
+.edu-sky span:before,.edu-sky span:after{content:"✦";font-size:24px;vertical-align:top;color:#fff9e1;margin:0 26px}
+.edu-sky span:after{vertical-align:bottom}
+.edu-release button{background:none;border:0;cursor:pointer;color:#496170;font:inherit;font-weight:600;padding:6px 12px}
+.edu-release button:hover{text-decoration:underline}
+.edu-release button:focus-visible{outline:3px solid #176b85;outline-offset:2px}
+.edu-release .edu-close{position:absolute;top:14px;right:14px;background:#fff9e0;border-radius:50%;font:22px/32px system-ui;width:32px;height:32px;padding:0}
+.edu-news-body{padding:14px 28px 20px;overflow-wrap:anywhere}
+.edu-news-body h2{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;font-size:21px}
+.edu-news-body small{font-size:14px;background:#e4f3ef;color:#296b60;padding:2px 9px;border-radius:7px}
+.edu-news-body ol{counter-reset:notes;list-style:none;padding:0}
+.edu-news-body li{position:relative;padding-left:32px;margin:12px 0}
+.edu-news-body li:before{position:absolute;left:0;counter-increment:notes;content:counter(notes);background:#fff2cc;color:#775319;font-weight:bold;width:23px;text-align:center;border-radius:50%}
+.edu-news-body p,.edu-news-body footer{text-align:center;color:#536a79;font-size:13px}
+.edu-news-body .edu-get{background:#28685f;color:white;width:100%;padding:12px;border-radius:12px;font-size:16px}
+.edu-news-body footer{margin-top:9px}
+.ep-preferences .ep-update-setting .edu-show-news{border:0;background:none;color:#206560;text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit}

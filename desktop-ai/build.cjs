@@ -188,8 +188,6 @@ require('./sidebar.cjs')(edit,ui)
 files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
-if(!release && pkg.target.startsWith('darwin-')){
-  edit('updates.cjs',[['let enabled=true;', 'let enabled=false;']])
-}
+require('./patch-news.cjs')(edit,ui,files,stylesheet,dst)
 for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)
 fs.copyFileSync(path.join(__dirname,'client.cjs'),path.join(dst,'client.cjs'))

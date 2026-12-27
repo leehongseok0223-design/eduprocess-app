@@ -39,7 +39,7 @@ Microsoft Store의 Eduprocess 1.3.2.0 설치 후 PowerShell에서 실행합니�
 bash desktop-ai/build-mac.sh "/Applications/Eduprocess.app" "$HOME/Applications/Eduprocess AI Preview.app"
 ```
 
-이 복사본은 개발용입니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. Mac 미리보기에서는 기존 배포본으로 자동 업데이트되지 않도록 최초 자동 업데이트 설정을 꺼 둡니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
+이 복사본은 개발용입니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. 앱을 시작하면 현재 플랫폼에 맞는 GitHub 공개 릴리스를 확인합니다. 설정에서 시작 시 확인을 끄거나 수동으로 확인할 수 있습니다. 새 버전 안내에서 ‘나중에’를 선택하면 다음 실행 때 다시 표시하고, ‘이 버전 건너뛰기’를 선택하면 해당 버전의 자동 알림만 숨깁니다. 스토어판은 Microsoft Store에서 설치 가능 여부를 확인하세요. 직접 설치용 안내는 설치 파일을 실행하지 않습니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
 
 ## 확인할 동작
 
