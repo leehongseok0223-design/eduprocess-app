@@ -1,0 +1,92 @@
+name: Package Eduprocess 1.3.7
+on:
+  push:
+    branches: [release/1.3.7]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, arch: win32 }
+          - { runner: macos-26, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test shared logic
+        shell: bash
+        run: node --test desktop-ai/*.test.cjs
+      - name: Verify the Apple Silicon bundle
+        if: runner.os == 'macOS'
+        env:
+          ARCH: ${{ matrix.arch }}
+          SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-$ARCH.zip" -o "$RUNNER_TEMP/base.zip"
+          echo "$SHA  $RUNNER_TEMP/base.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/base"
+          app="$RUNNER_TEMP/Eduprocess.app"
+          bash desktop-ai/build-mac.sh "$RUNNER_TEMP/base/Eduprocess.app" "$app" --release
+          for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
+            node --check "$file"
+          done
+          cpu=arm64
+          lipo "$app/Contents/MacOS/Eduprocess" -verify_arch "$cpu"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = 1.3.7
+          node -e 'const p=require(process.argv[1]); if(p.target!=="darwin-"+process.env.ARCH||p.version!=="1.3.7")throw Error("wrong target")' "$app/Contents/Resources/app/package.json"
+          node desktop-ai/check-suggestion.cjs "$app/Contents/Resources/app"
+          node desktop-ai/check-updates.cjs "$app/Contents/Resources/app"
+          cmp desktop-ai/icons/Eduprocess.icns "$app/Contents/Resources/Eduprocess.icns"
+          node --check "$app/Contents/Resources/app/dist/assets/preprocessingWorkflow.worker-v1.js"
+          test "$cpu" = "$(uname -m)"
+          "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
+          pid=$!
+          sleep 10
+          if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/launch.log"; exit 1; fi
+          kill "$pid"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --keepParent "$app" "Eduprocess-Mac-$ARCH.zip"
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = "$env:LOCALAPPDATA\Programs\EduprocessDirect"
+          if ($env:GITHUB_ACTIONS -ne 'true' -or (Test-Path $dest)) { throw 'Expected a clean runner' }
+          $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
+          & .\desktop-ai\package-direct.ps1 -ISCC $iscc -OutputDir $PWD.Path
+          $file = Join-Path $PWD.Path 'Eduprocess-Windows-x64.exe'
+          $setup = Start-Process -FilePath $file -ArgumentList '/VERYSILENT','/NORESTART' -WindowStyle Hidden -Wait -PassThru
+          if ($setup.ExitCode) { throw 'Install failed' }
+          $root = "$dest\resources\app"
+          $pkg = Get-Content -LiteralPath "$root\package.json" -Raw | ConvertFrom-Json
+          if ($pkg.version -ne '1.3.7' -or $pkg.target -ne 'win32-x64' -or $pkg.updateChannel -ne 'preview') { throw 'Wrong installed package' }
+          node desktop-ai/check-icon.cjs $file "$dest\Eduprocess.exe"
+          if ($LASTEXITCODE) { throw 'Invalid icons' }
+          node desktop-ai/check-suggestion.cjs $root
+          if ($LASTEXITCODE) { throw 'Chat failed' }
+          node desktop-ai/check-updates.cjs $root
+          if ($LASTEXITCODE) { throw 'Updater failed' }
+          $app = Start-Process -FilePath "$dest\Eduprocess.exe" -WindowStyle Hidden -PassThru
+          Start-Sleep -Seconds 12
+          $app.Refresh()
+          if ($app.HasExited) { throw 'Launch failed' }
+          if ($app.MainWindowHandle) { $app.CloseMainWindow() }
+          Get-FileHash -LiteralPath $file -Algorithm SHA256 | Format-List Hash,Path
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.arch }}
+          path: |
+            Eduprocess-Windows-x64.exe
+            Eduprocess-Mac-*.zip
+          compression-level: 0
+          if-no-files-found: error
