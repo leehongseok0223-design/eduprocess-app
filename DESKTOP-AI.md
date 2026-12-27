@@ -12,7 +12,17 @@ Windows와 Mac 모두 같은 `build.cjs`를 사용합니다. 화면, 활동명 �
 node --test desktop-ai/*.test.cjs
 ```
 
-## 1.3.5 배포본
+## 1.3.7 빌드와 업데이트
+
+현재 빌드의 버전은 `desktop-ai/release.iss`의 `AppVersion`에서 가져옵니다. 미리보기와 직접 설치판, Mac 앱에는 같은 버전이 표시됩니다. Store 패키지에는 마지막에 `.0`이 붙습니다.
+
+**설정 → 업데이트 확인**에서 버전을 확인하고, **업데이트하기**를 눌러야 다운로드가 시작됩니다. 작업을 저장한 후 설치를 선택하세요. 저장하지 않은 작업이 있으면 앱이 설치를 중단합니다. 시작할 때 확인하는 옵션은 설정에서 끌 수 있습니다.
+
+- 직접 설치판은 해당 플랫폼의 서명된 업데이트만 받습니다. 설치하기 전에 앱을 다시 열어도 프로필의 `Verified updates`에서 길이와 SHA-256을 검증한 파일을 재사용합니다. **이 버전 건너뛰기**는 자동 알림만 숨깁니다.
+- Microsoft Store판은 [StoreContext](https://learn.microsoft.com/en-us/uwp/api/windows.services.store.storecontext.requestdownloadandinstallstorepackageupdatesasync)를 통해 현재 패키지의 업데이트를 확인하고 받습니다. 설치 단계에서 Windows의 확인 창이 열릴 수 있습니다. Store 조회나 다운로드가 실패한 경우에만 설정에서 Microsoft Store 앱으로 직접 이동할 수 있습니다.
+- 직접 설치판과 Store판은 배포 프로필을 사용합니다. 개발용 미리보기는 별도 프로필을 사용하며, Windows에서 기존 미리보기를 업데이트해도 이 프로필이 유지됩니다.
+
+## 이전 1.3.5 배포본
 
 배포를 재현하려면 [v1.3.5 태그의 빌드 구성](https://github.com/leehongseok0223-design/eduprocess-app/tree/v1.3.5)을 사용하세요. 직접 설치용 빌드는 1.3.2 설치본을 복사한 뒤 `build.cjs`에 `--release`를 전달합니다. 배포본은 원래의 Eduprocess Desktop 프로필을 사용합니다. 두 버전을 동시에 실행하지 마세요.
 
@@ -23,13 +33,31 @@ node --test desktop-ai/*.test.cjs
 
 ## Windows x64
 
-개발용 미리보기 스크립트에는 Eduprocess 스토어 버전 1.3.2.0이 필요합니다. 해당 버전이 설치된 개발 환경에서 PowerShell로 실행합니다. 앱을 사용하려면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 Microsoft Store를 선택하세요.
+미리보기를 닫은 후 PowerShell에서 실행합니다. Windows 빌드 스크립트는 직접 설치용 1.3.2 원본을 한 번 내려받아 SHA-256을 확인하고 압축을 풉니다. 원본이 있으면 `-BaseInstaller`로 경로를 지정해 재사용할 수 있습니다.
 
 ```powershell
 ./desktop-ai/build.ps1
 ```
 
 바탕화면의 **Eduprocess AI Preview**로 실행합니다. AI 도구 설치에는 WinGet을 사용합니다.
+
+### Windows 배포 파일 만들기
+
+직접 설치판에는 Inno Setup 6이 필요합니다. 설치 프로그램만 만들 때는 `-SigningKey`를 생략합니다. 서명된 업데이트를 제공할 때는 원본 앱의 공개 키와 일치하는 게시자 키를 지정하세요. 개인 키는 저장소와 출력 디렉터리 밖에 보관합니다.
+
+```powershell
+./desktop-ai/package-direct.ps1 -ISCC $iscc -OutputDir $outputDir -SigningKey $keyFile
+```
+
+GitHub의 해당 버전 시험판에 `Eduprocess-Windows-x64.exe`와 `Eduprocess-update-direct-windows-x64.json`을 함께 올립니다. 체크섬 파일만 있으면 앱에서 설치할 수 없습니다. 이전 Windows 설치 프로그램과는 업데이트 서명 형식이 다릅니다.
+
+Store 제출용 패키지를 만들려면 이 PC에 Microsoft Store에서 설치한 Eduprocess x64와 Windows SDK의 MakeAppx, MakePri가 필요합니다. 설치본에서는 패키지 ID와 매니페스트를 가져옵니다. 스크립트는 밝은 테마와 어두운 테마용 [작업 표시줄 아이콘](https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction)을 리소스 인덱스에 등록하고 투명한 모서리를 검사합니다.
+
+```powershell
+./desktop-ai/store.ps1 -MakeAppx $makeAppx -Output "$outputDir\Eduprocess-1.3.7.0-x64.msix"
+```
+
+이 MSIX는 Partner Center 제출용입니다. 실제 설치와 업데이트는 스토어에서 인증하고 배포한 패키지로 확인합니다.
 
 ## Mac Apple Silicon
 
@@ -39,15 +67,24 @@ M 시리즈용 [1.3.2 개발 기준 앱](https://github.com/leehongseok0223-desi
 bash desktop-ai/build-mac.sh "/Applications/Eduprocess.app" "$HOME/Applications/Eduprocess AI Preview.app"
 ```
 
-이 복사본은 개발용입니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. 앱을 시작하면 현재 플랫폼에 맞는 GitHub 공개 릴리스를 확인합니다. 설정에서 시작 시 확인을 끄거나 수동으로 확인할 수 있습니다. 새 버전 안내에서 ‘나중에’를 선택하면 다음 실행 때 다시 표시하고, ‘이 버전 건너뛰기’를 선택하면 해당 버전의 자동 알림만 숨깁니다. 스토어판은 Microsoft Store에서 설치 가능 여부를 확인하세요. 직접 설치용 안내는 설치 파일을 실행하지 않습니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
+이 복사본은 개발용입니다. 배포용은 출력 이름을 `Eduprocess.app`으로 지정하고 세 번째 인수로 `--release`를 전달합니다. 앱 내 설치는 `/Applications/Eduprocess.app` 또는 `~/Applications/Eduprocess.app`에서 지원됩니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
+
+Apple Silicon 시험판은 배포용 앱을 `Eduprocess-Mac-arm64.zip`으로 압축한 뒤 아래 명령으로 업데이트 매니페스트를 만듭니다. 압축 파일과 `Eduprocess-update.json`을 같은 버전의 시험판에 올립니다.
+
+```sh
+node desktop-ai/sign-update.cjs "$app/Contents/Resources/app" "$outputDir" "$keyFile"
+```
 
 ## 확인할 동작
 
 - Codex를 선택하고 “너 누구야?”라고 물으면 “이 대화에 연결된 모델은 **Codex**입니다.”라고 답합니다. Claude Code로 전환하면 같은 질문에 **Claude Code**가 표시되는지 확인합니다.
 - 시트에서 셀을 수정하거나 행을 제외한 뒤 **첫 열 고정** 옆의 **다운로드**를 누르면 `EduProcess-worksheet.xlsx`를 저장할 수 있습니다. 열 너비가 좁을 때는 다운로드 아이콘만 보입니다.
 - Excel 파일에는 적용한 변경과 활동명이 반영됩니다. 화면 필터와 선택 영역에 관계없이 현재 시트 전체를 저장합니다. 이름이나 학번도 그대로 포함되므로 파일을 공유하기 전에 확인하세요.
-- 대화에서 “결측치는 어떻게 찾아?”를 입력하면 빈칸과 공백만 있는 셀을 집계합니다. “점수 열을 정규화해줘”를 입력하면 대화에 미리보기가 표시됩니다. 승인 후 새 열이 Excel 파일에 포함되는지 확인합니다.
+- “결측치”처럼 짧은 질문도 연결한 AI에 최근 대화와 함께 전달합니다. “결측치는 뭐야?”라고 물으면 용어를 설명하고, 이어서 “그럼 이 파일은?”이라고 물으면 현재 작업표 집계에 근거해 답하도록 요청합니다. 수동 모드에서는 AI 연결 화면이 열립니다.
+- 결측치 집계에는 현재 범위의 빈칸과 공백뿐인 셀의 수, 해당 행 수, 열별 개수와 비율을 담습니다. 0은 값으로 셉니다. 특정 열을 선택하고 “결측치 찾아줘”를 입력한 뒤 “이 파일의 결측치는 뭔지”라고 물으면 집계 범위가 선택한 열에서 전체 작업표로 바뀝니다. 질문만으로 시트 변경이 시작되지 않는지 확인합니다.
+- “점수 열을 정규화해줘”를 입력하면 대화에 미리보기가 표시됩니다. 승인 후 새 열이 Excel 파일에 포함되는지 확인합니다.
 - 내 AI 연결에서 설치 상태, 로그인 상태와 버전이 표시되는지 확인합니다. 설치나 업데이트는 사용자가 버튼을 누를 때만 실행합니다.
 - 로컬 AI는 각 사용자 프로필에 포트와 모델 ID를 저장합니다. 연결 시 이 PC의 OpenAI 호환 서버에서 모델 목록을 읽고 짧은 테스트 요청을 보냅니다.
 - 활동 통합을 질문하면 현재 작업표에서 집계한 활동명과 건수가 선택한 AI에 전달됩니다. 개인 식별 정보가 포함된 활동명은 사전에 정리하세요.
 - 변경 제안의 적용 버튼과 짧은 동의는 미리보기 요청을 만듭니다. 실제 시트에는 승인 후 반영합니다.
+- 모든 URL을 한국어 활동명으로 변환하고 원본을 유지하겠다는 확인 질문에 “ㅇㅇ”으로 답하면 새 열 미리보기가 나타납니다. 승인 후에도 원본 URL, 나머지 열과 행 수가 유지되는지 확인합니다.

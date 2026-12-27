@@ -8,11 +8,16 @@ assert.notEqual(fs.realpathSync(src),fs.realpathSync(dst),'Use a separate previe
 const pkg = require(path.join(src,'package.json'))
 assert.equal(pkg.version,'1.3.2')
 assert(['win32-x64','darwin-arm64','darwin-x64'].includes(pkg.target))
-assert(['store','preview','stable'].includes(pkg.updateChannel))
+assert(['preview','stable'].includes(pkg.updateChannel),'Use the original 1.3.2 direct package, including its updater')
 assert.deepEqual(require(path.join(dst,'package.json')),pkg)
-const release = process.argv[4] === '--release'
+const store = process.argv[4] === '--store'
+const release = store || process.argv[4] === '--release'
+if(store)assert.equal(pkg.target,'win32-x64')
 const files = new Map()
-if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.4'}))
+// A preview contains the same changes as the release. Reporting the unpatched
+// base version makes it offer to install its own build again.
+const version = fs.readFileSync(path.join(__dirname,'release.iss'),'utf8').match(/^AppVersion=(\d+\.\d+\.\d+)$/m)[1]
+files.set('package.json',JSON.stringify({...pkg,version,updateChannel:store?'store':pkg.updateChannel}))
 function edit(name, pairs) {
   let code = files.get(name) ?? fs.readFileSync(path.join(src,name),'utf8')
   for (const [before,after] of pairs) {
@@ -196,6 +201,16 @@ require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
 require('./patch-sheet-chat.cjs')(files,ui)
 require('./patch-download.cjs')(edit,ui,stylesheet)
-require('./patch-news.cjs')(edit,ui,files,stylesheet,dst)
+require('./patch-news.cjs')(edit,ui,files,stylesheet)
+if(store){
+  require('./patch-store-updates.cjs')(edit,files,src)
+  for(const file of ['update-public.pem','updateInstall.cjs','updateRelease.cjs']){
+    fs.rmSync(path.join(dst,file),{force:true})
+  }
+}else{
+  require('./patch-updates.cjs')(edit,pkg.target,release)
+  files.set('release-news.cjs',fs.readFileSync(path.join(__dirname,'release-news.cjs'),'utf8'))
+  files.set('update-cache.cjs',fs.readFileSync(path.join(__dirname,'update-cache.cjs'),'utf8'))
+}
 for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)
 fs.copyFileSync(path.join(__dirname,'client.cjs'),path.join(dst,'client.cjs'))

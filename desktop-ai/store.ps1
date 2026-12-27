@@ -1,30 +1,30 @@
-param([Parameter(Mandatory)][string]$MakeAppx,[Parameter(Mandatory)][string]$Output)
+param([Parameter(Mandatory)][string]$MakeAppx,[Parameter(Mandatory)][string]$Output,[string]$BaseInstaller)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\windows-base.ps1"
+if (Test-Path -LiteralPath $Output) { throw 'Use a new output path for the MSIX' }
+$makePri = Join-Path (Split-Path (Resolve-Path -LiteralPath $MakeAppx)) 'makepri.exe'
 $base = Get-AppxPackage -Name hongseoklee.Eduprocess
-if ($base.Version -ne '1.3.2.0') {throw 'Requires Store 1.3.2.0'}
-$source = $base.InstallLocation
-$stage = (New-Item -Type Directory -Path (Join-Path $env:TEMP ("edu-stage-" + [guid]::NewGuid()))).FullName
-Copy-Item "$source\app" $stage -Recurse
-Copy-Item "$source\Assets" $stage -Recurse
-$manifest = [IO.File]::ReadAllText("$source\AppxManifest.xml")
-[IO.File]::WriteAllText("$stage\AppxManifest.xml",$manifest.Replace('Version="1.3.2.0"','Version="1.3.4.0"').Replace('#174E73','transparent'))
-node "$PSScriptRoot\build.cjs" "$source\app\resources\app" "$stage\app\resources\app" --release
-if ($LASTEXITCODE) {throw 'Build failed'}
-node "$PSScriptRoot\check-icon.cjs" "$stage\app\Eduprocess.exe"
-if ($LASTEXITCODE) {throw 'Unexpected icon'}
-Add-Type -AssemblyName System.Drawing
-$bytes = [IO.File]::ReadAllBytes("$PSScriptRoot\icons\Eduprocess.ico")
-$pos = 6
-while ($pos -lt 166 -and $bytes[$pos] -ne 0) { $pos += 16 }
-$ico = [IO.MemoryStream]::new($bytes,[BitConverter]::ToInt32($bytes,$pos+12),[BitConverter]::ToInt32($bytes,$pos+8))
-$bitmap = [Drawing.Bitmap]::new($ico)
-foreach ($item in @{StoreLogo=50;Square150x150Logo=150;Square44x44Logo=44}.GetEnumerator()){
-  $scaled = [Drawing.Bitmap]::new($bitmap,$item.Value,$item.Value)
-  $scaled.Save("$stage\Assets\$($item.Key).png",[Drawing.Imaging.ImageFormat]::Png)
-  $scaled.Dispose()
+if ($base.SignatureKind -ne 'Store' -or $base.PackageFamilyName -ne 'hongseoklee.Eduprocess_38hn3j1hyq86c') {
+    throw 'Install Eduprocess from Microsoft Store to supply the package identity'
 }
-$bitmap.Dispose()
-$ico.Dispose()
-Write-Output $stage
-& $MakeAppx pack /d $stage /p $Output /h SHA256 /no
-if ($LASTEXITCODE) {throw 'Store packaging failed'}
+$root = New-EduprocessStage
+try {
+    New-EduprocessWindowsBuild -Root $root -Channel Store -BaseInstaller $BaseInstaller
+    $pkg = Get-Content "$root\app\resources\app\package.json" -Raw | ConvertFrom-Json
+    $stage = (New-Item -ItemType Directory "$root\msix").FullName
+    [xml]$manifest = [IO.File]::ReadAllText("$($base.InstallLocation)\AppxManifest.xml")
+    $application = $manifest.Package.Applications.Application
+    if ($application.Executable -ne 'app\Eduprocess.exe' -or $manifest.Package.Identity.ProcessorArchitecture -ne 'x64') {
+        throw 'Unexpected Store application'
+    }
+    $manifest.Package.Identity.Version = "$($pkg.version).0"
+    $application.VisualElements.BackgroundColor = 'transparent'
+    $manifest.Save("$stage\AppxManifest.xml")
+    & "$PSScriptRoot\store-icons.ps1" -Root $stage -MakePri $makePri
+    Move-Item -LiteralPath "$root\app" -Destination $stage
+    & $MakeAppx pack /d $stage /p $Output /h SHA256 /no
+    if ($LASTEXITCODE) { throw 'Store packaging failed' }
+    Get-FileHash -LiteralPath $Output
+} finally {
+    Remove-EduprocessStage $root
+}

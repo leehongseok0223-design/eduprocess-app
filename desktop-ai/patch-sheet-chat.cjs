@@ -10,10 +10,7 @@ module.exports=function patchSheetChat(files,ui){
   const formula='if(fS(ie))return me?'
   edit(formula,`
     if(U?.inline)return pt(f("미리보기를 적용하거나 닫은 뒤 다시 요청해 주세요.","Apply or close the preview first."))
-    if(He&&He.build.version===Ge.version&&!b&&!me&&!oe.busy&&!be.current&&!nt.mappingDraft&&!re&&!Re){
-      const summary=(${require('./missing.cjs').toString()})(ie,He.working,ke?.scope??nt.selection,h)
-      if(summary)return pt(summary)
-    }
+    if(!be.current&&!nt.mappingDraft&&worksheetQuestion(ie,nt.messages))return!1
     ${formula}`)
   edit('(Dt(),H({view:He,formulaText:ie,autoRequest:Z===!0}),!0)', 'Z===!0?(Dt(),H({view:He,inline:true,formulaText:ie,autoRequest:true}),!0):pt(f("AI 설정에서 연결과 사용 동의를 확인한 뒤 계산을 다시 요청해 주세요.","Check the AI connection and consent settings, then retry the calculation."))')
   edit('H({view:He,program:un})','H({view:He,inline:true,program:un})')

@@ -19,10 +19,33 @@ function previewSuggestion(state, ui, en, input) {
     if (!current(proposal)) return
   }
   const text = proposal.text.trim()
-  if (!/(?:추천해|추천드|제안해|통합 후보|통합할까요|묶을까요|→|권장해|추천합니다|제안합니다|권장합니다|할까요\s*\?|볼까요\s*\?|would you like|shall (we|I)|I recommend|I suggest)/iu.test(text)) return
+  if (/시트에 미리 표시했어요\.|Worksheet preview ready\.|label_url_paths\s*·/iu.test(text)) return
   for (const key of ['rowIds','columnIds','eventIds']) {
     if (JSON.stringify(proposal.scope?.[key] || []) !== JSON.stringify(ui.selection?.[key] || [])) return
   }
+  // Match the scope, conversion, preservation and output separately. Any
+  // additional condition must stay with the planner, never become "all URLs".
+  const urlLabels=/URL/i.test(text) && /활동명|activity labels?/i.test(text)
+  if (urlLabels) {
+    if (combine || ui.selection?.rowIds?.length || ui.selection?.eventIds?.length || ui.selection?.columnIds?.length > 1 ||
+        /(?:일부|특정|선택한|선택된)\s*(?:URL|주소|행|셀)|(?:URL|주소)만(?!으로)|덮어쓰|원본.{0,10}삭제|selected (?:rows|cells)|overwrite/iu.test(text)) return
+    const compact=text.normalize('NFKC').replace(/[\s*'“”‘’,"\x60]/gu,'')
+    const preserve=/(?:기존|원본)URL[은을](?:그대로)?(?:유지|보존)하(?:면서|고)/iu
+    const convert=/URL열(?:의|에있는)(?:모든|전체)(?:주소|URL)[을를](?:한국어|한글)활동명으로(?:(?:변환|변경)하(?:고|여)|바꿔)/iu
+    const output=/^(?:활동명열을(?:새로)?(?:추가|생성)|새열활동명에표시)/u
+    const ask=/^(?:할까요|하는(?:방식으로)?미리보기를(?:만들까요|만들어(?:드릴|볼)까요))\?$/u
+    if (preserve.test(compact) && convert.test(compact)) {
+      const rest=compact.replace(preserve,'').replace(convert,'')
+      if (output.test(rest) && ask.test(rest.replace(output,''))) {
+        // This syntax routes to the built-in label_url_paths preview and verifier.
+        return '원본을 유지하고 URL 열의 모든 주소를 새 열에 한국어 활동명으로 변환해 줘.'
+      }
+    }
+    // A confirmation with extra conditions must not fall through to the
+    // more general recommendation below, which covers the entire column.
+    if (/미리보기|(?:추가|생성|변환|변경)할까요\?$/u.test(compact)) return
+  }
+  if (!/(?:추천해|추천드|제안해|통합 후보|통합할까요|묶을까요|→|권장해|추천합니다|제안합니다|권장합니다|할까요\s*\?|볼까요\s*\?|would you like|shall (we|I)|I recommend|I suggest)/iu.test(text)) return
   const activity = /활동명|ACTIVITY|활동|activities/i.test(text) && /통합|묶|합치|그룹|→|merge|group/i.test(text)
   if (combine && !activity) return
   if (activity && !/URL/i.test(text)) {
@@ -32,9 +55,7 @@ function previewSuggestion(state, ui, en, input) {
     return en ? 'Relabel the activity names according to the previous grouping proposal. Preview matching labels only.' :
       '활동명을 직전에 추천한 분류 기준으로 변경해 줘. 실제 활동명과 일치하는 항목만 미리보기로 보여 줘.'
   }
-  if (/URL/i.test(text) && /활동명|activity labels?/i.test(text) && /새(?:로운)?\s*열|열을 새로|별도.*열|new column/i.test(text)) {
-    if (ui.selection?.rowIds?.length || ui.selection?.eventIds?.length || ui.selection?.columnIds?.length > 1 ||
-        /일부 URL|선택한 행|덮어쓰|원본.{0,10}삭제|선택된 행|selected rows|overwrite/i.test(text)) return
+  if (urlLabels && /새(?:로운)?\s*열|열을 새로|별도.*열|new column/i.test(text)) {
     const format = /대상\s*\+\s*행동/.test(text)
     const cautious = /시청|제출/.test(text) && /페이지 접속/.test(text)
     if (en) return 'Label all URLs in the proposed source column using the proposed activity labels. Keep the original and create a new column named Activity. Preview the changes.'

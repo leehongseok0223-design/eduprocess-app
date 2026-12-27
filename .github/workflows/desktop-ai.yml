@@ -24,6 +24,17 @@ jobs:
       - name: Test shared logic
         shell: bash
         run: node --test desktop-ai/*.test.cjs
+      - name: Check Windows Direct and Store update paths
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . .\desktop-ai\windows-base.ps1
+          foreach ($channel in 'Direct','Store') {
+            $stage = New-EduprocessStage
+            try { New-EduprocessWindowsBuild -Root $stage -Channel $channel }
+            finally { Remove-EduprocessStage $stage }
+          }
       - name: Verify the Mac preview and launch the native build
         if: runner.os == 'macOS'
         env:
@@ -36,6 +47,8 @@ jobs:
           ditto -x -k "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/base"
           app="$RUNNER_TEMP/Preview.app"
           bash desktop-ai/build-mac.sh "$RUNNER_TEMP/base/Eduprocess.app" "$app"
+          node desktop-ai/check-suggestion.cjs "$app/Contents/Resources/app"
+          node desktop-ai/check-updates.cjs "$app/Contents/Resources/app"
           for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
             node --check "$file"
           done

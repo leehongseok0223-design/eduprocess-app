@@ -1,8 +1,5 @@
 'use strict'
 const repo='leehongseok0223-design/eduprocess-app'
-const feed='https://api.github.com/repos/'+repo+'/releases?per_page=20'
-const downloads='https://leehongseok0223-design.github.io/eduprocess-app/#install'
-const store='https://apps.microsoft.com/detail/9NCK4MT880WW'
 const files={'win32-x64':'Eduprocess-Windows-x64.exe','darwin-arm64':'Eduprocess-Mac-arm64.zip','darwin-x64':'Eduprocess-Mac-x64.zip'}
 const version=/^v(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/
 function compare(a,b){
@@ -29,24 +26,4 @@ function latest(entries,pkg){
   }
   return best||null
 }
-function register({ipcMain,trusted,shell,pkg,fetcher=fetch}){
-  let checking
-  const info={version:pkg.version,store:!!process.windowsStore}
-  ipcMain.handle('eduprocess:release-news',async(event,action)=>{
-    if(!trusted(event.sender)||event.senderFrame!==event.sender.mainFrame)return null
-    if(action==='info')return info
-    if(action==='open'){
-      await shell.openExternal(info.store?store:downloads)
-      return true
-    }
-    if(action!=='check')return null
-    if(!checking)checking=(async()=>{
-      const res=await fetcher(feed,{signal:AbortSignal.timeout(12000),redirect:'error',credentials:'omit',
-        headers:{'User-Agent':'Eduprocess-Desktop','Accept':'application/vnd.github+json'}})
-      if(!res.ok)throw Error('offline')
-      return latest(await res.json(),pkg)
-    })().finally(()=>{checking=null})
-    return checking
-  })
-}
-module.exports={latest,register}
+module.exports={latest}

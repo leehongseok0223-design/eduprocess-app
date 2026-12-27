@@ -1,34 +1,60 @@
 'use strict'
 
-// Match only whole-sheet or selected-scope questions. Leave conditional edits to the planner.
-module.exports=function missingSummary(message,sheet,selection={},en=false){
-  const query=message.normalize('NFKC').trim().replace(/[?!.]+$/,'').replace(/\s+/g,'')
-  if(!/^(?:(?:현재|전체)?(?:작업표|시트)(?:에서)?|열별(?:로)?)?(?:결측(?:치|값)?|빈값|빈칸)(?:은|는|이|가|을|를)?(?:어떻게|어디에?|몇개나?)?(?:찾아|찾지|찾나요|찾아요|확인|확인해|보여|알려|있어|있나요|있지|얼마야|개수|갯수|비율|건수)?(?:줘|주세요|해줘|야)?$|^(?:howdoifind|show|find|count|check)(?:all)?(?:missingvalues|blanks|emptycells)$/iu.test(query))return
-  const all=/전체|시트|작업표/.test(query)
+// These two functions are serialized into the worksheet client. A topic or
+// question is not permission to edit, and the text of the answer belongs to the model.
+function worksheetQuestion(message,history=[]){
+  const text=message.normalize('NFKC').trim()
+  const compact=text.replace(/\s+/gu,'').replace(/[?!.~…]+$/u,'')
+  const missing=/결측|빈\s*(?:값|셀|칸|행)|비어\s*있|\b(?:missings?|nulls?|blanks?|empty (?:cells?|rows?))\b/iu
+  const follow=/^(?:그럼|그러면|그렇다면|그래서|근데|그런데|그리고)?(?:여기서?|(?:이|현재|전체|내)?(?:시트|작업표|자료|파일|데이터셋?))?(?:에서|에|의)?(?:는|은|도)?(?:어때요?|몇개(?:야|예요|지)?|얼마나있어|보여줘|알려줘)?$/u
+  const topic=missing.test(text)||!!compact&&
+    (follow.test(compact)||/^(?:what|how) about (?:this|the|my) (?:file|sheet|dataset)\??$/iu.test(text))&&
+    history.slice(-2).some(item=>missing.test(item.text))
+  // A compound request can end in a question even though a preceding clause
+  // requests an edit. Leave it intact for the planner to validate.
+  if(/(?:채워|지워|바꿔|삭제해|제거해|적용해)(?:주고|준뒤)|(?:지운|채운|바꾼|제거한|삭제한|적용한)(?:뒤|다음)/u.test(compact)||
+    /\b(?:and|then)\s+(?:fill|delete|replace|drop|remove|apply)\b/iu.test(text))return
+  const asks=/(?:뭐(?:야|예요|에요|지|니|죠|임|냐)?|뭥|뭔(?:지|가요?|데요?)|무엇(?:인지|인가요?|입니까)?|이?란|뜻|의미|설명해(?:줘요?|주세요)?|어떻게돼|해도될까)$/u.test(compact)||
+    /면.{0,40}(?:어떤|어떻|어때|왜|될까)|^(?:what|why|how|when|where|which|should I|explain)\b/iu.test(text)
+  if(asks)return topic?'missing':'explain'
+  if(!topic)return
+  if(/(?:어떻게|어떤|왜|방법|이유|주의할점|도돼|도될까|해야하나)/u.test(compact)&&
+    !/(?:채워|지워|바꿔|처리해|삭제해|제거해|적용해|만들어)(?:줘|주세요)$|미리보기/u.test(compact))return 'missing'
+  // Let explicit edits and mixed requests go through the existing validation and preview.
+  if(/미리\s*보기|채우|채워|대체|대입|보간|입력|넣어|지우|지워|삭제|제거|없애|제외|빼줘|버려|바꾸|바꿔|수정|변경|변환|추가|만들|표시|필터|남겨|정리|처리해|적용|실행|정규화|표준화|\b(?:fill|replace|impute|insert|remove|delete|drop|exclude|change|filter|keep|create|add|flag|apply|preview)\b/iu.test(text))return
+  return 'missing'
+}
+
+// Supply only counts and column IDs. The already redacted worksheet profile
+// maps those IDs to names. Never copy raw headers, cell contents or row IDs.
+function missingEvidence(sheet,selection,message){
+  const all=/(?:여기서|여기에서는?|파일|시트|작업표|자료|데이터|전체|\b(?:file|sheet|worksheet|dataset|all)\b)/iu.test(message)&&
+    !/(?:선택|고른|\bselected\b)/iu.test(message)
   const cols=new Set(all?[]:selection?.columnIds),ids=new Set(all?[]:selection?.rowIds)
   const indices=sheet.columns.flatMap((c,i)=>!cols.size||cols.has(c.id)?[i]:[])
   if(cols.size&&indices.length!==cols.size)return
   const counts=indices.map(()=>0)
-  let total=0,affected=0
+  let rows=0,affectedRows=0,missingCells=0
   for(let r=0;r<sheet.rows.length;r++){
-    if(ids.size&&!ids.has(sheet.rowIds[r]))continue
-    total++
-    let found=false
+    if(ids.size&&!ids.has(sheet.rowIds?.[r]))continue
+    rows++
+    const before=missingCells
     for(let j=0;j<indices.length;j++){
-      if(!String(sheet.rows[r][indices[j]]??'').trim()){counts[j]++;found=true}
+      if(!String(sheet.rows[r][indices[j]]??'').trim()){counts[j]++;missingCells++}
     }
-    if(found)affected++
+    if(before!==missingCells)affectedRows++
   }
-  if(ids.size&&total!==ids.size)return
-  const scope=cols.size||ids.size?(en?'Selection':'선택 범위'):(en?'Current worksheet':'현재 작업표')
-  const number=n=>n.toLocaleString(en?'en-US':'ko-KR')
-  const lines=indices.flatMap((i,j)=>{
-    if(!counts[j])return []
-    const pct=100*counts[j]/total
-    return [sheet.columns[i].name+' · '+number(counts[j])+' ('+(pct<0.01?'<0.01':pct.toFixed(2))+'%)']
-  })
-  return [en?scope+' · '+number(affected)+' of '+number(total)+' rows contain blanks across '+indices.length+' columns.':
-    scope+' '+indices.length+'개 열을 확인했어요. '+number(total)+'행 중 '+number(affected)+'행에 빈칸이나 공백만 있는 값이 있어요.',
-    ...lines.slice(0,20),...(lines.length>20?[(en?'Additional columns: ':'그 외 결측 열 ')+(lines.length-20)]:[]),
-    en?'Select a column and ask again to narrow the scope.':'특정 열만 보려면 열을 선택하고 “결측치 찾아줘”라고 입력하세요.'].join('\n')
+  if(ids.size&&rows!==ids.size)return
+  const byColumn=[]
+  let omitted=0
+  for(let j=0;j<indices.length;j++){
+    const missing=counts[j]
+    if(!missing)continue
+    const id=sheet.columns[indices[j]].id
+    if(byColumn.length>=30||!/^[cd]\d{1,20}$/u.test(id)){omitted++;continue}
+    const pct=100*missing/rows
+    byColumn.push({id,missing,percent:pct<0.01?'<0.01':Number(pct.toFixed(2))})
+  }
+  return {scope:cols.size||ids.size?'selection':'worksheet',rows,columns:indices.length,affectedRows,missingCells,byColumn,omitted}
 }
+module.exports={worksheetQuestion,missingEvidence}
