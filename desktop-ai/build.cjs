@@ -136,6 +136,7 @@ edit('dist/assets/index-D9swQtRk.css',[
 ])
 const stylesheet = 'dist/assets/index-D9swQtRk.css'
 files.set(stylesheet,files.get(stylesheet)+`
+#root button.ep-settings-button,#root button.ep-settings-button:hover{border:0;background:transparent;box-shadow:none}
 .wf .wf-coach-heading>.wf-summary-trigger{white-space:nowrap;font-size:13px;font-weight:600;color:#245575;background:#edf6fd;border:1px solid #bbd3e4;padding:6px 11px;border-radius:8px}
 .wf .wf-coach-heading>.wf-summary-trigger:hover{background:#dfeffc}
 dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88dvh;padding:0;border:0;border-radius:16px;box-shadow:0 18px 64px #173a5130;background:white;color:#183e53}
