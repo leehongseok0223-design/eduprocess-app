@@ -36,6 +36,7 @@ async function checkModel(){
   replace('preload.cjs',"contextBridge.exposeInMainWorld('eduInstallClient'",`contextBridge.exposeInMainWorld('eduLocalAI',(action,port,model)=>ipcRenderer.invoke('eduprocess:local-model',action,port,model))
   contextBridge.exposeInMainWorld('eduInstallClient'`)
   const host='host.cjs'
+  files.set(host,require('./patch-identity.cjs')(files.get(host)))
   replace(host,'function c(d){if(d!==void 0&&d!==o)throw new Error("unexpected-local-model")}',
     'function c(d,expected){if(d!==void 0&&d!==expected)throw new Error("unexpected-local-model")}')
   replace(host,'let v=[{role:"system",content:[f.systemInstruction,s,',
