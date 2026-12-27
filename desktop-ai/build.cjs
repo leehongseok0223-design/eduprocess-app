@@ -183,6 +183,7 @@ dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88
   .coral-sidebar .coral-flow-select select{min-width:0;width:100%}
 }
 `)
+require('./analysis-upload.cjs')(edit,ui)
 require('./sidebar.cjs')(edit,ui)
 files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
