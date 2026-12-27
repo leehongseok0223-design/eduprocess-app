@@ -1,4 +1,4 @@
-﻿# Eduprocess AI Preview 개발용 빌드
+# Eduprocess AI Preview 개발용 빌드
 
 Eduprocess 1.3.2의 설치본을 복사해 별도 프로필로 실행하는 미리보기입니다. 이 저장소에는 배포 사이트와 미리보기 변경 코드가 있습니다. 원본 앱 전체를 컴파일하려면 별도의 데스크톱 소스가 필요합니다.
 
@@ -11,6 +11,15 @@ Windows와 Mac 모두 같은 `build.cjs`를 사용합니다. 화면, 활동명 �
 ```sh
 node --test desktop-ai/*.test.cjs
 ```
+
+## 1.3.3 배포본
+
+배포 빌드는 1.3.2 설치본을 복사한 뒤 `build.cjs`에 `--release`를 전달합니다. 개발용 미리보기와 달리 원래의 Eduprocess Desktop 프로필을 사용합니다. 두 버전을 동시에 실행하지 마세요.
+
+- Windows 직접 설치 파일은 Inno Setup으로 만들며 Eduprocess Direct 바로가기를 추가합니다. 기존 1.3.2 설치 파일과 설치 경로가 다릅니다.
+- Mac은 Apple Silicon과 Intel용 앱을 각각 복사해 버전과 아이콘을 설정하고 로컬 서명합니다.
+- 직접 다운로드 파일은 체크섬과 함께 배포합니다. 서명된 업데이트 매니페스트가 없는 이 버전은 직접 설치해야 합니다.
+- Store 패키지는 기존 1.3.2.0 설치본과 Windows SDK를 사용합니다. `desktop-ai/store.ps1 -MakeAppx <MakeAppx.exe 경로> -Output <새 MSIX 경로>`로 생성합니다. Partner Center에서 검증 후 인증을 신청합니다.
 
 ## Windows x64
 

@@ -45,20 +45,22 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 
 ## Eduprocess 다운로드
 
-**무료 · 시험판 1.3.2**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
+이번 버전에서는 개인 AI를 연결하고 도구 설치 상태를 확인할 수 있습니다. 활동명별 건수로 통합 후보를 확인하고, 화면을 넓게 쓰려면 분석 메뉴를 접으세요. 작업표에는 이름과 학번 등 원본 값이 보이므로 화면을 공유할 때 주의하세요.
+
+**무료 · 시험판 1.3.3**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
 | **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 스토어에서 설치하고 업데이트합니다. |
-| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Windows-x64.exe) | EXE를 열어 현재 사용자 계정에 설치하세요. |
-| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
-| **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.3/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
+| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.3/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Mac · Intel** | [**Intel Mac용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.3/Eduprocess-Mac-x64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
 Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 칩 또는 프로세서를 확인하세요.
 
 > 직접 받는 ZIP과 EXE는 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.2 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/SHA256SUMS.txt)
+[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.3 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.3/SHA256SUMS.txt)
 
 ## 화면 둘러보기
 
@@ -106,7 +108,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>AI 없이 직접 정리할 수도 있나요?</strong></summary>
 
-네. 수동 모드에서 필터, 정렬, 찾기·바꾸기, 채우기, 수식을 사용한 뒤 같은 방식으로 맵을 열 수 있습니다. 로컬 Qwen을 쓰려면 별도 모델 서비스가 필요합니다.
+네. 수동 모드에서 필터, 정렬, 찾기·바꾸기, 채우기, 수식을 사용한 뒤 같은 방식으로 맵을 열 수 있습니다. 로컬 AI는 이 컴퓨터에서 실행하는 OpenAI 호환 서버에 직접 연결할 수 있습니다.
 
 </details>
 
@@ -127,7 +129,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 배포하는 1.3.3은 수동 설치용입니다. 기존 앱을 종료하고 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
 
 </details>
 

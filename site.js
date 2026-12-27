@@ -149,7 +149,7 @@ const programs={
 const packages=[...document.querySelectorAll('[data-platform]')];
 const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
-const current='v1.3.2';
+const current='v1.3.3';
 let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{
