@@ -12,7 +12,7 @@ assert(['store','preview','stable'].includes(pkg.updateChannel))
 assert.deepEqual(require(path.join(dst,'package.json')),pkg)
 const files = new Map()
 function edit(name, pairs) {
-  let code = fs.readFileSync(path.join(src,name),'utf8')
+  let code = files.get(name) ?? fs.readFileSync(path.join(src,name),'utf8')
   for (const [before,after] of pairs) {
     assert.equal(code.split(before).length,2,'Unexpected build: '+before)
     code = code.replace(before,()=>after)
@@ -163,6 +163,8 @@ dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88
   .coral-sidebar .coral-flow-select select{min-width:0;width:100%}
 }
 `)
+require('./sidebar.cjs')(edit,ui)
+files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
 if(pkg.target.startsWith('darwin-')){

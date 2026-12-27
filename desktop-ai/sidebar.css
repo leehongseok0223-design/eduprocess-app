@@ -1,0 +1,32 @@
+.ep-rail-toggle,.coral-flow-select>svg{display:none}
+@media(min-width:761px){
+  .coral-sidebar .coral-sidebar-brand{padding-bottom:14px}
+  .coral-sidebar .ep-rail-toggle{
+    display:flex;align-items:center;justify-content:flex-start;gap:8px;
+    min-height:36px;padding:0 11px;color:#deeffa;font-size:12px;border-radius:8px
+  }
+  .ep-rail-toggle svg{transform:rotate(90deg)}
+  .coral-sidebar :is(.ep-rail-toggle,.coral-side-home):hover{background:#ffffff18}
+  .coral-sidebar :is(button,a):focus-visible{outline:2px solid #ffa987;outline-offset:-2px}
+  .workspace-app-shell:has(.coral-sidebar[data-compact=true]),
+  .coral-workspace:has(>.coral-sidebar[data-compact=true]){--analysis-rail-width:52px}
+  #root .workspace-sidebar[data-desktop=true][data-expanded=false]:has(+.workspace-app-main>div:not([hidden]) .coral-sidebar[data-compact=true]){
+    inset-inline-start:8px
+  }
+  .coral-sidebar[data-compact=true]{padding-inline:5px;overflow-x:hidden}
+  #root .coral-sidebar[data-compact=true] .coral-sidebar-brand{min-height:54px;padding:0}
+  .coral-sidebar[data-compact=true] :is(.coral-sidebar-brand button,.ep-rail-toggle span,.coral-side-home span,.coral-side-label,nav a span){display:none}
+  .coral-sidebar[data-compact=true] :is(.ep-rail-toggle,.coral-side-home,nav a){
+    justify-content:center;padding-inline:0;width:100%;gap:0
+  }
+  .coral-sidebar[data-compact=true] .ep-rail-toggle svg{transform:rotate(-90deg)}
+  .coral-sidebar[data-compact=true] nav{margin-top:16px}
+  .coral-sidebar[data-compact=true] .coral-flow-select{
+    display:grid;place-items:center;position:relative;height:30px;padding:0;color:#174e73
+  }
+  .coral-sidebar[data-compact=true] .coral-flow-select>svg{display:block}
+  .coral-sidebar[data-compact=true] .coral-flow-select select{
+    position:absolute;inset:0;height:100%;min-height:0;opacity:0;padding:0
+  }
+  .coral-sidebar[data-compact=true] .coral-flow-select:focus-within{outline:2px solid #1575ad;outline-offset:-2px}
+}
