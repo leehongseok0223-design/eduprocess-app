@@ -1,0 +1,40 @@
+﻿# Eduprocess AI Preview 개발용 빌드
+
+Eduprocess 1.3.2의 설치본을 복사해 별도 프로필로 실행하는 미리보기입니다. 이 저장소에는 배포 사이트와 미리보기 변경 코드가 있습니다. 원본 앱 전체를 컴파일하려면 별도의 데스크톱 소스가 필요합니다.
+
+## 공통 변경
+
+Windows와 Mac 모두 같은 `build.cjs`를 사용합니다. 화면, 활동명 집계, 직전 제안 처리, 로컬 모델 설정은 여기서 함께 적용합니다. 패키지 버전과 변경 대상이 일치하지 않으면 빌드를 중단합니다. 새 버전으로 옮길 때에는 배포본의 파일명과 코드가 일치하는지 먼저 확인하세요.
+
+개발 환경에 Node.js 22 이상을 준비하고 저장소 루트에서 다음 명령을 실행하세요.
+
+```sh
+node --test desktop-ai/*.test.cjs
+```
+
+## Windows x64
+
+Microsoft Store의 Eduprocess 1.3.2.0 설치 후 PowerShell에서 실행합니다.
+
+```powershell
+./desktop-ai/build.ps1
+```
+
+바탕화면의 **Eduprocess AI Preview**로 실행합니다. AI 도구 설치에는 WinGet을 사용합니다.
+
+## Mac Apple Silicon 및 Intel
+
+현재 Mac의 아키텍처에 맞는 [1.3.2 배포본](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.2)을 준비하세요. 원본의 코드 서명을 확인한 후 복사본에만 변경을 적용하고 로컬 서명합니다. 출력 경로에는 기존 앱이 없어야 합니다.
+
+```sh
+bash desktop-ai/build-mac.sh "/Applications/Eduprocess.app" "$HOME/Applications/Eduprocess AI Preview.app"
+```
+
+이 복사본은 개발용입니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. Mac 미리보기에서는 기존 배포본으로 자동 업데이트되지 않도록 최초 자동 업데이트 설정을 꺼 둡니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
+
+## 확인할 동작
+
+- 내 AI 연결에서 설치 상태, 로그인 상태와 버전이 표시되는지 확인합니다. 설치나 업데이트는 사용자가 버튼을 누를 때만 실행합니다.
+- 로컬 AI는 각 사용자 프로필에 포트와 모델 ID를 저장합니다. 연결 시 이 PC의 OpenAI 호환 서버에서 모델 목록을 읽고 짧은 테스트 요청을 보냅니다.
+- 활동 통합을 질문하면 현재 작업표에서 집계한 활동명과 건수가 선택한 AI에 전달됩니다. 개인 식별 정보가 포함된 활동명은 사전에 정리하세요.
+- 변경 제안의 적용 버튼과 짧은 동의는 미리보기 요청을 만듭니다. 실제 시트에는 승인 후 반영합니다.
