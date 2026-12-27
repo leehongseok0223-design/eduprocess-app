@@ -40,6 +40,28 @@ edit('host.cjs',[
 ])
 const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
+  // Leave the desktop import page dedicated to file uploads. Keep File > Paste CSV on demand.
+  ['u.jsxs("details",{className:"setup-alternatives",open:dn||void 0,','!dn&&u.jsxs("details",{className:"setup-alternatives",'],
+  ['function NZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null);',
+   'function NZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null),pasteDialog=R.useRef(null);'],
+  ['e.newUpload().catch(o=>e.setNotice(Do(o,t)))};return window.addEventListener("eduprocess:paste-csv"',
+   'pasteDialog.current?.showModal()};return window.addEventListener("eduprocess:paste-csv"'],
+  ['u.jsx(jZ,{}),u.jsx("input",{type:"file",ref:n,hidden:!0,accept:q1,',`
+    u.jsx(jZ,{}),u.jsx("dialog",{ref:pasteDialog,className:"ep-personal-ai","aria-labelledby":"csv-title",
+      onClose:event=>event.currentTarget.querySelector("form").reset(),
+      children:u.jsxs("form",{method:"dialog",onSubmit:event=>{
+        const value=event.currentTarget.elements.namedItem("csv").value
+        if(!value.trim()){event.preventDefault();return}
+        r(new File([value],"pasted.csv",{type:"text/csv"}))
+      },children:[
+        u.jsx("h2",{id:"csv-title",children:t?"Paste CSV":"CSV 붙여넣기"}),
+        u.jsx("textarea",{name:"csv",required:true,"aria-labelledby":"csv-title",rows:6,
+          style:{width:"100%",marginBlock:14,border:"1px solid #c3d8e5",borderRadius:8,padding:10}}),
+        u.jsxs("div",{style:{display:"flex",justifyContent:"flex-end",gap:8},children:[
+          u.jsx("button",{type:"button",onClick:()=>pasteDialog.current.close(),children:t?"Cancel":"취소"}),
+          u.jsx("button",{type:"submit",children:t?"Import":"불러오기"})
+        ]})
+      ]})}),u.jsx("input",{type:"file",ref:n,hidden:!0,accept:q1,`],
   ['async function Ni(){var Ot,Nt,At;const{state:de,ui:$e}=et.current;', `
   ${require('./suggestion.cjs').toString()}
   async function Ni(){var Ot,Nt,At;
