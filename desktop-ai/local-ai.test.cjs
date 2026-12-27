@@ -1,0 +1,36 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+const {createLocalAI}=require('./local-ai.cjs')
+
+test('only a verified model is stored and only for the current profile',async t=>{
+  const profile=fs.mkdtempSync(path.join(os.tmpdir(),'edu-model-'))
+  const other=path.join(profile,'other')
+  fs.mkdirSync(other)
+  t.after(()=>{fs.rmSync(path.join(profile,'local-ai.json'),{force:true});fs.rmdirSync(other);fs.rmdirSync(profile)})
+  const calls=[]
+  const ai=createLocalAI(async(url,opts)=>{
+    assert.equal(opts.redirect,'error')
+    calls.push(url)
+    if(opts.body){
+      assert.equal(JSON.parse(opts.body).model,'second')
+      return Response.json({model:'second',choices:[{message:{content:'OK'}}]})
+    }
+    return Response.json({data:[{id:'first'},{id:'second'}]})
+  })
+  ai.init(profile)
+  assert.throws(()=>ai.current())
+  for(const port of ['11434','1234@remote',0,65536,8080.2])assert.ok((await ai.handle('list',port)).error)
+  assert.equal(calls.length,0)
+  assert.equal((await ai.handle('connect',1234,'missing')).error,'missing')
+  assert.equal((await ai.handle('connect',1234,'second')).ok,true)
+  assert.equal(calls.at(-1),'http://127.0.0.1:1234/v1/chat/completions')
+  ai.init(other)
+  assert.throws(()=>ai.current())
+  ai.init(profile)
+  assert.equal(ai.current().model,'second')
+  await ai.handle('clear')
+  assert.throws(()=>ai.current())
+})

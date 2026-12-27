@@ -1,0 +1,129 @@
+'use strict'
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const src = process.argv[2]
+const dst = path.join(process.env.LOCALAPPDATA,'Programs','Eduprocess-AI-1.3.2','resources','app')
+const pkg = require(path.join(src,'package.json'))
+assert.equal(pkg.version,'1.3.2')
+assert.equal(pkg.target,'win32-x64')
+assert.equal(pkg.updateChannel,'store')
+const files = new Map()
+function edit(name, pairs) {
+  let code = fs.readFileSync(path.join(src,name),'utf8')
+  for (const [before,after] of pairs) {
+    assert.equal(code.split(before).length,2,'Unexpected build: '+before)
+    code = code.replace(before,()=>after)
+  }
+  files.set(name,code)
+}
+edit('main.cjs',[
+  ["'Eduprocess Desktop'","'Eduprocess AI Preview'"],
+  ["ipcMain.handle('eduprocess:results',",`const installClient = require('./client.cjs').installer()
+  ipcMain.handle('eduprocess:install-client',async(event,tool)=>{
+    if(!trusted(event.sender)||event.senderFrame!==event.sender.mainFrame) return 'blocked'
+    return installClient(tool)
+  })
+  ipcMain.handle('eduprocess:results',`]
+])
+edit('preload.cjs',[
+  ["const request = action",`contextBridge.exposeInMainWorld('eduInstallClient',tool=>ipcRenderer.invoke('eduprocess:install-client',tool))
+  const request = action`]
+])
+edit('host.cjs',[
+  ['K1=e=>e.toLowerCase()', 'K1=e=>e.endsWith("codex-x86_64-pc-windows-msvc.exe")||e.toLowerCase()'],
+  ['async function YT(e){','async function YT(e){if(tn)return require("./client.cjs").resolveClient(e,si.candidates(e),QT,XT[e]);'],
+  ['let u=await t(a,o==="claude"?["auth"', 'try{let u=await t(a,o==="claude"?["auth"'],
+  ['"unavailable",version:l}}catch{return{status:"unavailable"}}}', '"unavailable",version:l}}catch{return{status:"unavailable",version:l}}}catch{return{status:"unavailable"}}}']
+])
+const ui = 'dist/assets/index-Cc9od9kV.js'
+edit(ui,[
+  ['async function Ni(){var Ot,Nt,At;const{state:de,ui:$e}=et.current;', `
+  ${require('./suggestion.cjs').toString()}
+  async function Ni(){var Ot,Nt,At;
+    const ctx=et.current
+    const expanded=!we&&!ye&&!Oe&&previewSuggestion(ctx.state,ctx.ui,ctx.en,ctx.ui.draft)
+    if(expanded){Ae.current++;Qt({...ctx.ui,draft:expanded})}
+    const{state:de,ui:$e}=et.current;`],
+  ['onClick:()=>{Ae.current++,Qt({...et.current.ui,draft:P("제안한 방식으로 진행해 주세요.","Please proceed with the proposed approach.")}),Ni()},children:P("진행","Proceed")', `title:P("변경 미리보기를 확인한 뒤 승인합니다.","Review the preview before approving."),
+    onClick:()=>{
+      const ctx=et.current
+      if(ctx.ui.draft.trim()||ctx.ui.messages.at(-1)?.id!==de.id)return
+      const request=previewSuggestion(ctx.state,ctx.ui,ctx.en)
+      if(!request)return
+      Ae.current++;Qt({...ctx.ui,draft:request});Ni()
+    },children:P("이대로 적용","Apply as suggested")`],
+  ['children:P("수정","Revise")})]}),me&&W===me','children:P("수정 요청","Request changes")})]}),me&&W===me'],
+  ['Gs.map(de=>{var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,nt,Dt,pt,Vt;', 'Gs.map(de=>{if(de.role!=="user"&&!de.scope&&["정리 노트를 저장했습니다. 전처리 실행과는 별개입니다.","The note was saved. No preprocessing was executed."].includes(de.text.trim()))return null;var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,nt,Dt,pt,Vt;'],
+  ['P("요청 접수 · 처리 중에도 계속 대화할 수 있어요.","Request received · You can keep talking while it is processed.")','P("요청 접수","Request received")'],
+  ['u.jsx("p",{className:"ep-ai-note",children:r("보내기를 누르면 요청과 관련 대화, 열 이름, 통계가 선택한 서비스로 바로 전송됩니다. 개인정보는 입력하지 마세요. 본인 계정의 사용량과 요금이 적용됩니다.","When you send a request, it goes directly to the selected service with relevant chat, field names and statistics. Leave out personal data. Your account’s usage and billing terms apply.")}),',''],
+  ['d(A),f("")}catch{g.current===S','d(A),f("");return A}catch{g.current===S'],
+  ['if(m)return;v(S);const E=S===','if(m)return;v(S);if(A==="install"){try{f("");const result=await window.eduInstallClient(S);const state=(await w())?.[S];if(!state)return;const name=zf(S)+" ";if(state.status==="ready"||state.status==="signed-out")f(name+r("설치 확인 완료","installation verified"));else if(state.status==="outdated"&&result==="done")f(name+r("설치됨 · 이 버전은 필요한 기능을 지원하지 않습니다.","installed · required features are unavailable."));else if(state.status==="unavailable")f(name+r("상태를 다시 확인해 주세요.","status unavailable. Please refresh."));else f(result==="no-winget"?r("Windows 앱 설치 관리자(WinGet)가 필요합니다.","Windows App Installer (WinGet) is required."):r("설치 또는 업데이트를 완료하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.","Installation or update failed. Check your connection and retry."))}catch{f(r("설치 결과를 확인하지 못했습니다.","Could not verify installation."))}finally{v(void 0)}return}const E=S==='],
+  ['(A==null?void 0:A.status)==="signed-out"&&((I=', 'A?.version&&r("설치됨 · ","Installed · "),(A==null?void 0:A.status)==="signed-out"&&((I='],
+  ['A?b[A.status]:c?', 'A?.status==="unavailable"&&A.version?r("로그인 확인 불가","Sign-in unknown"):A?b[A.status]:c?'],
+  ['?"login":"install";return u.jsxs("div",{className:"ep-ai-row"', '?"login":A?.status==="unavailable"?"check":"install",label=m===S?(E==="login"?r("로그인 중…","Signing in…"):A.status==="outdated"?r("업데이트 중…","Updating…"):r("설치 중…","Installing…")):E==="login"?r("로그인","Sign in"):E==="check"?r("다시 확인","Retry"):A?.status==="outdated"?r("자동 업데이트","Update"):r("자동 설치","Install");return u.jsxs("div",{className:"ep-ai-row"'],
+  ['(E==="login"?r("로그인","sign in"):r("설치 안내","setup guide")),onClick:()=>y(S,E),children:[E==="login"?r("로그인","Sign in"):A.status==="outdated"?r("업데이트 안내","Update"):r("설치 안내","Set up"),u.jsx(Nu,{size:14})]', 'label,onClick:()=>E==="check"?w():y(S,E),children:[label,E==="login"&&u.jsx(Nu,{size:14})]']
+])
+const originalUI=files.get(ui)
+const offerStart=originalUI.indexOf('Nt=de.role==="assistant"&&de.id===((lt=Q.messages.at(-1))')
+const offerEnd=originalUI.indexOf(',At=de.id===((ft=Q.messages.at(-1))',offerStart)
+assert(offerStart>0 && offerEnd>offerStart && offerEnd-offerStart<500)
+const bundle=originalUI.slice(0,offerStart)+
+  'Nt=de===Q.messages.at(-1)&&!jt&&!!previewSuggestion(a,Q,et.current.en)'+originalUI.slice(offerEnd)
+const start = bundle.indexOf('function ESe({describe:e,tools:t,...n})')
+const end = bundle.indexOf('const D7=',start)
+assert(start > 0 && end > start && end-start < 4000)
+files.set(ui,bundle.slice(0,start)+`
+function ESe({describe,tools,...props}){
+  const ref=R.useRef(null),id=R.useId(),[open,setOpen]=R.useState(false)
+  const label=props.en?"Summary":"내용 요약"
+  R.useLayoutEffect(()=>{if(open)ref.current.showModal()},[open])
+  function action(callback,text){
+    return callback&&u.jsx("button",{type:"button",onClick:()=>{ref.current.close();callback()},children:text})
+  }
+  return u.jsxs(u.Fragment,{children:[
+    u.jsx("button",{type:"button",className:"wf-summary-trigger","aria-haspopup":"dialog",
+      "aria-controls":id,"aria-expanded":open,onClick:()=>setOpen(true),children:label}),
+    u.jsxs("dialog",{id,ref,className:"wf-summary-dialog","aria-label":label,
+      onClose:()=>setOpen(false),onClick:event=>{if(event.target===ref.current)ref.current.close()},
+      children:[open&&u.jsx(ASe,{...props}),
+        u.jsxs("footer",{children:[
+          action(describe,props.en?"Describe this file":"파일 맥락 설명하기"),
+          action(tools,props.en?"Data tools":"데이터 정리 도구"),
+          u.jsx("button",{type:"button",onClick:()=>ref.current.close(),children:props.en?"Close":"닫기"})
+        ]})
+      ]})
+  ]})
+}
+`+bundle.slice(end))
+edit('dist/assets/index-D9swQtRk.css',[
+  ['--analysis-rail-width:244px','--analysis-rail-width:184px'],
+  ['--analysis-rail-width:210px','--analysis-rail-width:176px'],
+  ['.coral-workspace{padding-left:244px}', '.coral-workspace{padding-left:var(--analysis-rail-width,184px)}'],
+  ['.coral-workspace{padding-left:210px}', '.coral-workspace{padding-left:var(--analysis-rail-width,176px)}'],
+  ['width:244px;padding:32px 18px 20px','width:var(--analysis-rail-width,184px);padding:32px 10px 20px'],
+  ['.coral-sidebar{width:210px;padding-inline:12px}', '.coral-sidebar{width:var(--analysis-rail-width,176px);padding-inline:9px}']
+])
+const stylesheet = 'dist/assets/index-D9swQtRk.css'
+files.set(stylesheet,files.get(stylesheet)+`
+.wf .wf-coach-heading>.wf-summary-trigger{white-space:nowrap;font-size:13px;font-weight:600;color:#245575;background:#edf6fd;border:1px solid #bbd3e4;padding:6px 11px;border-radius:8px}
+.wf .wf-coach-heading>.wf-summary-trigger:hover{background:#dfeffc}
+dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88dvh;padding:0;border:0;border-radius:16px;box-shadow:0 18px 64px #173a5130;background:white;color:#183e53}
+.wf-summary-dialog::backdrop{background:#132f464d}
+.wf-summary-dialog .wf-shared-note{position:static;width:100%;max-height:66dvh;box-sizing:border-box;padding:22px;border:0;box-shadow:none}
+.wf-summary-dialog footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 18px;border-top:1px solid #dce6ec}
+.wf-summary-dialog footer button:last-child{margin-inline-start:auto;background:#244f70;color:white;padding-inline:16px}
+@media(min-width:761px){
+  .coral-sidebar .coral-sidebar-brand{padding-inline:6px}
+  .coral-sidebar .coral-brand{gap:7px;font-size:18px}
+  .coral-sidebar .coral-brand .coral-reef{width:26px}
+  #root .coral-sidebar .coral-brand small{font-size:10px;letter-spacing:1.4px}
+  .coral-sidebar nav a{gap:8px;padding-inline:9px}
+  .coral-sidebar .coral-flow-select{padding-inline:9px}
+  .coral-sidebar .coral-flow-select select{min-width:0;width:100%}
+}
+`)
+require('./patch-local.cjs')(files,ui,stylesheet,dst)
+require('./patch-activities.cjs')(files,ui)
+for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)
+fs.copyFileSync(path.join(__dirname,'client.cjs'),path.join(dst,'client.cjs'))
