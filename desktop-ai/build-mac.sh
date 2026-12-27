@@ -14,6 +14,8 @@ stage="$(mktemp -d "$(dirname "$dest")/.edu-preview.XXXXXXXX")"
 copy="$stage/Eduprocess AI Preview.app"
 ditto "$source_app" "$copy"
 node "$here/build.cjs" "$source_app/Contents/Resources/app" "$copy/Contents/Resources/app"
+cp "$here/icons/Eduprocess.icns" "$copy/Contents/Resources/Eduprocess.icns"
+/usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile Eduprocess.icns' "$copy/Contents/Info.plist"
 # Keep embedded frameworks intact. Sign just the modified preview bundle locally.
 codesign --force --sign - "$copy"
 codesign --verify --deep --strict "$copy"
