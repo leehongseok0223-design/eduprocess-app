@@ -38,6 +38,12 @@ edit('host.cjs',[
   ['let u=await t(a,o==="claude"?["auth"', 'try{let u=await t(a,o==="claude"?["auth"'],
   ['"unavailable",version:l}}catch{return{status:"unavailable"}}}', '"unavailable",version:l}}catch{return{status:"unavailable",version:l}}}catch{return{status:"unavailable"}}}']
 ])
+edit('dist/assets/DesktopLanding-CYAwYT2V.js',[
+  [':w?x.length>0?s.jsxs("section",{className:"dh-recent"',':w?r||x.length>0?s.jsxs("section",{className:"dh-recent"'],
+  ['s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))',
+   'x.length===0?s.jsxs("div",{className:"dh-empty",children:[s.jsx("span",{className:"dh-symbol",children:s.jsx(ce,{size:22,"aria-hidden":"true"})}),s.jsx("span",{children:a("아직 저장된 작업표가 없습니다.","No saved worksheets yet.")})]}):s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))'],
+  ['):r?null:s.jsxs("div",{className:"dh-empty"','):s.jsxs("div",{className:"dh-empty"']
+])
 const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
   // Leave the desktop import page dedicated to file uploads. Keep File > Paste CSV on demand.
