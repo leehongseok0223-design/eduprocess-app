@@ -1,5 +1,5 @@
 'use strict';
-const screenshot=name=>name+'.png?v=134-ui';
+const screenshot=name=>name+'.png?v=135-ui';
 const pages = {
   animation:['주차별로 학습자가 마지막으로 참여한 활동을 재생하는 화면','왼쪽 학습 흐름에서 학습 애니메이션을 선택하고, 재생을 눌러 시간에 따른 변화를 살펴보세요.'],
   heatmap:['학습자와 활동별로 기록된 시간을 색으로 표시한 히트맵','같은 활동에 머문 시간이 학습자마다 어떻게 다른지 색으로 비교하세요.'],
@@ -86,7 +86,7 @@ tabGroup('.hero-tools',heroPanel,button=>{
   const name=button.dataset.id;
   heroImage.alt=pages[name][0];
   heroImage.src=screenshot(name);
-  heroPanel.querySelector('figcaption span').textContent=name==='sheet'?'가상 수업 기록 · 모의 AI 응답':'Eduprocess 1.3.4 · 예제 화면';
+  heroPanel.querySelector('figcaption span').textContent=name==='sheet'?'가상 수업 기록 · 모의 AI 응답':'Eduprocess 1.3.5 · 예제 화면';
 });
 enableViewer(heroImage,document.querySelector('#enlarge-hero'));
 enableViewer(document.querySelector('.install-preview img'),document.querySelector('#enlarge-install'),'sheet');
@@ -195,7 +195,7 @@ const programs={
 const packages=[...document.querySelectorAll('[data-platform]')];
 const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
-const current='v1.3.4';
+const current='v1.3.5';
 let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{

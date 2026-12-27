@@ -9,14 +9,14 @@
   <meta property="og:description" content="AI와 전처리한 시트를 Excel로 내려받고, 학습자가 어떤 활동을 거쳤는지 한눈에 확인하세요. Windows · Mac M 시리즈">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://leehongseok0223-design.github.io/eduprocess-app/">
-  <meta property="og:image" content="https://leehongseok0223-design.github.io/eduprocess-app/readme.png?v=134-ui">
+  <meta property="og:image" content="https://leehongseok0223-design.github.io/eduprocess-app/readme.png?v=135-ui">
   <meta property="og:image:alt" content="Eduprocess에서 가상 수업 기록으로 확인한 학습 흐름">
   <meta name="twitter:card" content="summary_large_image">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Eduprocess · 수업 기록에서 학습 흐름까지</title>
   <link rel="icon" type="image/x-icon" href="desktop-ai/icons/Eduprocess.ico">
-  <link rel="stylesheet" href="site.css?v=134-ui">
-  <script src="site.js?v=134-ui" defer></script>
+  <link rel="stylesheet" href="site.css?v=135-ui">
+  <script src="site.js?v=135-ui" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 이동</a>
@@ -52,14 +52,14 @@
           <a class="button" data-store href="https://apps.microsoft.com/detail/9NCK4MT880WW" aria-label="Microsoft Store에서 Windows용 Eduprocess 설치">
             <strong>Microsoft Store</strong><small>Windows · x64</small><svg aria-hidden="true"><use href="#out"/></svg>
           </a>
-          <a class="button" data-download="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Windows-x64.exe" aria-label="Windows x64용 EXE 다운로드">
+          <a class="button" data-download="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Windows-x64.exe" aria-label="Windows x64용 EXE 다운로드">
             <strong>Windows</strong><small>x64 · EXE</small><svg aria-hidden="true"><use href="#download"/></svg>
           </a>
-          <a class="button" data-download="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Mac-arm64.zip" aria-label="Mac M 시리즈 Apple Silicon용 ZIP 다운로드">
+          <a class="button" data-download="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Mac-arm64.zip" aria-label="Mac M 시리즈 Apple Silicon용 ZIP 다운로드">
             <strong>Mac</strong><small>M 시리즈 · ZIP</small><svg aria-hidden="true"><use href="#download"/></svg>
           </a>
         </div>
-        <div class="compat"><span>무료</span><span data-version>시험판 v1.3.4</span><a href="#install">설치 방법</a><a href="#tour">예제로 따라 하기</a></div>
+        <div class="compat"><span>무료</span><span data-version>시험판 v1.3.5</span><a href="#install">설치 방법</a><a href="#tour">예제로 따라 하기</a></div>
         <p class="beta" data-beta>직접 받은 시험판은 운영체제의 보안 설정에 따라 실행이 제한될 수 있습니다.</p>
       </div>
       <div class="hero-art">
@@ -69,8 +69,8 @@
           <button type="button" role="tab" id="hero-heatmap" aria-selected="false" aria-controls="hero-panel" data-id="heatmap" tabindex="-1">히트맵</button>
         </div>
         <figure role="tabpanel" id="hero-panel" aria-labelledby="hero-map" tabindex="0">
-          <img src="example-map.png?v=134-ui" width="1440" height="888" alt="8명이 자료를 본 뒤 6명은 강의를 듣고 2명은 퀴즈에 응시한 학습 흐름">
-          <figcaption><span>Eduprocess 1.3.4 · 예제 화면</span><button id="enlarge-hero" type="button" aria-label="앱 화면 크게 보기">크게 보기 <svg aria-hidden="true"><use href="#expand"/></svg></button></figcaption>
+          <img src="example-map.png?v=135-ui" width="1440" height="888" alt="8명이 자료를 본 뒤 6명은 강의를 듣고 2명은 퀴즈에 응시한 학습 흐름">
+          <figcaption><span>Eduprocess 1.3.5 · 예제 화면</span><button id="enlarge-hero" type="button" aria-label="앱 화면 크게 보기">크게 보기 <svg aria-hidden="true"><use href="#expand"/></svg></button></figcaption>
         </figure>
       </div>
     </div>
@@ -120,18 +120,18 @@
           <p id="mobile-instruction" aria-live="polite"></p>
           <div class="window">
             <div class="chrome"><span aria-hidden="true"><i></i><i></i><i></i></span><b id="story-title" aria-live="polite">제외할 3행 미리보기</b><button type="button" id="enlarge-story" aria-label="예제 화면 크게 보기"><svg aria-hidden="true"><use href="#expand"/></svg></button></div>
-            <img src="codex-preview.png?v=134-ui" width="1440" height="888" id="story-image" alt="Codex에 요청한 뒤 작업표에서 TEST-01의 3행이 노란색으로 표시된 승인 전 화면">
+            <img src="codex-preview.png?v=135-ui" width="1440" height="888" id="story-image" alt="Codex에 요청한 뒤 작업표에서 TEST-01의 3행이 노란색으로 표시된 승인 전 화면">
           </div>
           <figcaption><span>가상 수업 기록 · 모의 AI 응답</span><button class="next" type="button" id="next-step" hidden><span>Excel 저장</span><svg aria-hidden="true"><use href="#arrow"/></svg></button></figcaption>
         </figure>
       </div>
     </div>
-    <noscript><p><a href="codex-home.png?v=134-ui">내 AI 연결</a> · <a href="claude-preview.png?v=134-ui">Claude Code 예제</a> · <a href="sheet.png?v=134-ui">Excel 저장</a> · <a href="column-review.png?v=134-ui">열 역할 확인</a> · <a href="example-map.png?v=134-ui">프로세스 맵 보기</a></p></noscript>
+    <noscript><p><a href="codex-home.png?v=135-ui">내 AI 연결</a> · <a href="claude-preview.png?v=135-ui">Claude Code 예제</a> · <a href="sheet.png?v=135-ui">Excel 저장</a> · <a href="column-review.png?v=135-ui">열 역할 확인</a> · <a href="example-map.png?v=135-ui">프로세스 맵 보기</a></p></noscript>
   </section>
 
   <section class="gallery">
     <section class="wrap preview" id="analysis" aria-labelledby="analysis-title">
-      <span class="kicker">Eduprocess 1.3.4 · 앱 화면</span>
+      <span class="kicker">Eduprocess 1.3.5 · 앱 화면</span>
       <h2 id="analysis-title">맵에서 시작해 개별 경로와 집단 차이까지</h2>
       <div class="switcher" role="tablist" aria-label="미리 볼 기능">
         <button role="tab" type="button" aria-selected="true" id="tab-flow" aria-controls="panel" data-id="flow">전체 흐름</button>
@@ -150,7 +150,7 @@
       <figure role="tabpanel" id="panel" aria-labelledby="tab-flow" tabindex="0">
         <div class="window">
           <div class="chrome"><span aria-hidden="true"><i></i><i></i><i></i></span><b id="panel-title">Eduprocess</b><button type="button" id="enlarge" aria-label="화면 크게 보기"><svg aria-hidden="true"><use href="#expand"/></svg></button></div>
-          <img src="flow.png?v=134-ui" loading="lazy" width="1440" height="888" id="preview" alt="수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도">
+          <img src="flow.png?v=135-ui" loading="lazy" width="1440" height="888" id="preview" alt="수학 수업의 여러 활동을 화살표로 연결한 전체 흐름 지도">
         </div>
         <div class="flow-options" role="group" aria-label="같은 맵에서 전이 비교" hidden>
           <button type="button" data-view="flow-main" aria-pressed="false">주요 전이</button>
@@ -164,29 +164,29 @@
     <div>
       <span class="kicker">WINDOWS · MAC</span>
       <h2 id="install-title">Eduprocess 설치</h2>
-      <p class="release">무료 · 직접 다운로드는 <span data-version>시험판 v1.3.4</span></p>
+      <p class="release">무료 · 직접 다운로드는 <span data-version>시험판 v1.3.5</span></p>
       <div class="downloads">
         <a class="package" data-store href="https://apps.microsoft.com/detail/9NCK4MT880WW">
           <span><strong>Microsoft Store</strong><small>Windows · x64</small></span>
           <span class="meta">스토어에서 설치</span>
           <svg aria-hidden="true"><use href="#out"/></svg>
         </a>
-        <a class="package" data-platform="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Windows-x64.exe">
+        <a class="package" data-platform="windows" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Windows-x64.exe">
           <span><strong>Windows</strong><small>직접 설치 · x64</small></span>
           <span class="meta">EXE</span>
           <svg aria-hidden="true"><use href="#download"/></svg>
         </a>
-        <a class="package" data-platform="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Mac-arm64.zip">
+        <a class="package" data-platform="arm" href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Mac-arm64.zip">
           <span><strong>Mac · Apple Silicon</strong><small>M 시리즈</small></span>
           <span class="meta">ZIP</span>
           <svg aria-hidden="true"><use href="#download"/></svg>
         </a>
       </div>
       <details class="checks"><summary>설치 파일 확인</summary>
-        <a href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/SHA256SUMS.txt" id="checksum">SHA-256 목록 내려받기</a>
+        <a href="https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/SHA256SUMS.txt" id="checksum">SHA-256 목록 내려받기</a>
       </details>
       <figure class="install-preview">
-        <div><img src="download-toolbar.png?v=134-ui" loading="lazy" alt="전처리 시트에서 첫 열 고정 오른쪽에 있는 다운로드 버튼" width="750" height="150"></div>
+        <div><img src="download-toolbar.png?v=135-ui" loading="lazy" alt="전처리 시트에서 첫 열 고정 오른쪽에 있는 다운로드 버튼" width="750" height="150"></div>
         <figcaption>정리한 시트를 Excel로 저장<button id="enlarge-install" aria-label="다운로드가 있는 전처리 화면 크게 보기" type="button">크게 보기 <svg aria-hidden="true"><use href="#expand"/></svg></button></figcaption>
       </figure>
     </div>
@@ -221,6 +221,7 @@
         <p>Windows는 WinGet, Mac은 Homebrew가 있으면 앱에서 도구 설치와 업데이트를 시작할 수 있습니다. 개인 로컬 모델은 별도로 연결할 수 있습니다. 이 컴퓨터에서 ChatGPT 계정으로 Codex CLI에 로그인하거나 Claude 계정으로 Claude Code에 로그인하세요. Eduprocess의 <strong>전처리 → 내 AI 연결</strong>에서 ‘Codex 사용’ 또는 ‘Claude Code 사용’을 선택합니다. 각 도구를 지원하는 요금제가 필요하며, 해당 서비스의 이용 한도가 적용됩니다.</p>
         <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">Codex 이용 안내 ↗</a>　<a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan">Claude Code 이용 안내 ↗</a>
       </details>
+      <details><summary>지금 어떤 AI가 연결되어 있나요?</summary><p>대화창 위에서 연결된 모델 이름을 확인하세요. “너 누구야?”라고 물어도 됩니다. Codex를 선택했다면 “이 대화에 연결된 모델은 <strong>Codex</strong>입니다.”라고 답합니다. 다른 도구를 쓰려면 대화창 위의 이름을 누르세요.</p></details>
       <details><summary>AI 없이도 쓸 수 있나요?</summary><p>네. 수동 모드에서 필터, 정렬, 찾기·바꾸기, 채우기, 수식으로 표를 직접 정리한 뒤 같은 방식으로 맵을 열 수 있습니다.</p></details>
       <details><summary>전처리한 시트를 바로 저장할 수 있나요?</summary><p>네. 변경을 적용한 뒤 시트 위 ‘첫 열 고정’ 옆의 <strong>다운로드</strong>를 누르세요. 이름과 학번을 포함해 현재 시트의 모든 행과 열이 Excel 파일로 저장됩니다. 화면에서 필터로 숨긴 행도 포함되므로 공유 전에 확인하세요. 분석용 이벤트 로그 CSV는 맵 화면의 ‘결과 다운로드’에서 받을 수 있습니다.</p></details>
       <details><summary>‘주요 전이’와 ‘전체 전이’는 어떻게 다른가요?</summary><p>전이는 한 활동에서 다음 활동으로 넘어가는 연결입니다. <strong>주요 전이</strong>는 활동마다 가장 자주 들어오고 나가는 연결을 남깁니다. 선택한 연결과 선택한 활동에 이어진 연결도 보여 줍니다. <strong>전체 전이</strong>는 현재 맵의 필터와 표시 설정을 통과한 연결을 모두 보여 줍니다. 두 보기 모두 원본 기록은 그대로입니다.</p><a id="compare-flow" href="#analysis">같은 맵에서 두 보기 비교하기 →</a></details>

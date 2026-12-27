@@ -1,4 +1,4 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png?v=134-ui" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름까지. 승인한 시트의 24행으로 만든 프로세스 맵입니다."></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png?v=135-ui" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름까지. 승인한 시트의 24행으로 만든 프로세스 맵입니다."></a>
 
 <p align="center">
   <a href="#eduprocess-다운로드"><strong>무료 다운로드 · Windows / Mac</strong></a>　·　
@@ -51,21 +51,21 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 
 ## Eduprocess 다운로드
 
-결측치는 대화창에서 “결측치 찾아줘”라고 물어보세요. 변경 사항을 미리 보고 적용한 뒤 시트의 **다운로드**를 누르면 맵을 열기 전에도 Excel로 저장할 수 있습니다. 대화창 위의 AI 이름을 누르면 다른 도구를 선택할 수 있습니다.
+결측치는 대화창에서 “결측치 찾아줘”라고 물어보세요. 변경 사항을 미리 보고 적용한 뒤 시트의 **다운로드**를 누르면 맵을 열기 전에도 Excel로 저장할 수 있습니다. “너 누구야?”라고 물으면 이 대화에 연결된 모델 이름을 알려줍니다. 대화창 위의 AI 이름을 누르면 다른 도구를 선택할 수 있습니다.
 
-**무료 · 시험판 1.3.4**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
+**무료 · 시험판 1.3.5**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
 | **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 스토어에서 설치하고 업데이트합니다. |
-| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
-| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
+| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
 Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 확인하세요.
 
 > 직접 받는 ZIP과 EXE는 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.4 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.4/SHA256SUMS.txt)
+[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.5 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/SHA256SUMS.txt)
 
 ## 화면 둘러보기
 
