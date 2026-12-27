@@ -48,9 +48,9 @@ const ui = 'dist/assets/index-Cc9od9kV.js'
 edit(ui,[
   // Show the local sheet values. Keep the AI request, evidence export and redaction helpers intact.
   [',c=dn&&s?dM({headers:o,rows:d}):void 0,l=n==="workflow-worker-cancelled"',',l=n==="workflow-worker-cancelled"'],
-  [',T=R.useMemo(()=>dn?dM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map',',j=m.caseColumns.map'],
+  ['const I=R.useMemo(()=>Qa(e.headers,t.transformations),[e.headers,t.transformations]),M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),T=R.useMemo(()=>dn?dM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map','const M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),j=m.caseColumns.map'],
   ['(c==null?void 0:c.get("c"+g,f[g]??""))??N2(f[g]??"",v).slice(0,256)','f[g]??""'],
-  ['Q=(T==null?void 0:T.get(me.id,ce))??(ce&&(I.has(me.id)||m.caseColumns.includes(me.id))?ia:N2(ce,me.name))','Q=ce'],
+  ['const ce=K[W]??"",Q=(T==null?void 0:T.get(me.id,ce))??(ce&&(I.has(me.id)||m.caseColumns.includes(me.id))?ia:N2(ce,me.name))','const Q=K[W]??""'],
   ['pge(An,t.headers,r,f.working,n,Ae)','An'],
   ['Ae!=null&&Ae.has(lt)?ge?(dt=Ve[Ue])==null?void 0:dt[ft]:Ae.get(lt,((Et=Ve[Ue])==null?void 0:Et[ft])??""):oe.has(lt)?ia:N2(((ie=Ve[Ue])==null?void 0:ie[ft])??"",Te[ft])','Ve[Ue]?.[ft]??""'],
   ['pt=ge?(Ae==null?void 0:Ae.get(Fe,Dt))??(oe.has(Fe)&&Dt?ia:N2(Dt,t.headers[Number(Fe.slice(1))])):Dt','pt=Dt'],
