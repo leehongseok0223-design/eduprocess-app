@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 470" fill="none" font-family="-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Malgun Gothic,sans-serif" letter-spacing="-.5">
+  <title>수업 기록을 AI와 정리해 프로세스 맵으로</title>
+  <desc>TEST로 시작하는 기록 3행을 제외하고 24행을 승인했습니다. 자료 열람 뒤 강의 시청 6회와 퀴즈 응시 2회를 거쳐 모두 과제를 제출했습니다.</desc>
+  <defs>
+    <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.15" fill="#9ed7ee" opacity=".26"/></pattern>
+    <radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="field"><ellipse fill="url(#fade)" cx="275" cy="284" rx="382" ry="258"/></mask>
+    <g id="file" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 2h12l7 7v19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M18 2v8h8M11 16h9m-9 6h7"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" mask="url(#field)" d="M0 0h550v470H0z"/>
+  <!-- The question and the approved change lead into the same map. -->
+  <path fill="#ffbcaa" d="M91 6h422a23 23 0 0 1 23 23v56l-22-12H91a23 23 0 0 1-23-23V29A23 23 0 0 1 91 6Z"/>
+  <text x="302" y="47" text-anchor="middle" fill="#103952" font-size="22" font-weight="700">Case ID가 TEST로 시작하는 행을 제외해 줘.</text>
+  <rect x="14" y="97" width="475" height="81" rx="20" fill="white"/>
+  <g stroke="#116a77" stroke-linejoin="round" stroke-width="2.2">
+    <path d="M52 119q1 15 15 17-14 2-15 17-2-15-16-17 14-2 16-17Z"/><path d="M67 116v10m-5-5h10" stroke-linecap="round"/>
+  </g>
+  <text x="83" y="145" fill="#133e5b" font-size="22" font-weight="700">27행 중 3행 제외</text>
+  <path stroke="#7897a9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M260 137h26m-8-8 8 8-8 8"/>
+  <rect x="306" y="114" width="163" height="47" rx="11" fill="#dbf3ed"/>
+  <g fill="#0d6358">
+    <circle cx="332" cy="137.5" r="10"/><path stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" d="m327.5 137 3 3 6-6"/>
+    <text x="353" y="145" font-size="22" font-weight="750">24행 승인</text>
+  </g>
+  <g stroke="#ffb8a7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M388 178v9q0 20-20 20H89q-22 0-22 22v53" stroke-dasharray="4 7"/>
+    <path d="m60 277 7 8 7-8"/>
+  </g>
+  <g stroke-linecap="round">
+    <path stroke-width="4.4" stroke="#ffb8a7" d="M140 333C178 333 152 263 196 263M351 263C390 263 369 333 401 333"/>
+    <path stroke-width="2.3" stroke="#acdbed" d="M140 361C178 361 152 427 196 427M351 427C390 427 369 361 401 361"/>
+    <path fill="#ffb8a7" d="m205 263-12 7v-14ZM410 333l-12 7v-14Z"/>
+    <path fill="#acdbed" d="m205 427-12 7v-14ZM410 361l-12 7v-14Z"/>
+  </g>
+  <g fill="#124364" stroke="#a8d4e8" stroke-width="1.8">
+    <rect x="1" y="297" width="138" height="100" rx="18"/>
+    <rect x="207" y="225" width="144" height="76" rx="17" stroke="#ffb8a7" stroke-width="2.8"/>
+    <rect x="207" y="389" width="144" height="76" rx="17"/>
+    <rect x="411" y="297" width="138" height="100" rx="18" fill="#ffbcaa" stroke="#ffbcaa"/>
+  </g>
+  <use href="#file" x="54" y="311" color="#a8d4e8"/>
+  <g stroke="#164565" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m466 324 29-12-10 30-6-12-13-6Z"/><path d="m479 330 16-18"/>
+  </g>
+  <g font-weight="700" font-size="21" fill="white" text-anchor="middle">
+    <text x="70" y="375">자료 열람</text>
+    <text x="279" y="258">강의 시청</text><text x="279" y="284" fill="#ffbcaa" font-size="18">6회</text>
+    <text x="279" y="422">퀴즈 응시</text><text x="279" y="448" fill="#bfdef0" font-size="18">2회</text>
+    <text x="480" y="375" fill="#113c57">과제 제출</text>
+  </g>
+</svg>

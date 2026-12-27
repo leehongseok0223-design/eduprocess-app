@@ -1,15 +1,51 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.2"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름을 한눈에. 수업 입장, 자료 열람, 강의 시청, 과제 제출을 잇는 학습 흐름 그림"></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png" width="100%" alt="Eduprocess by CORAL SIG · 내가 구독한 AI와 전처리부터 프로세스 맵까지. Codex 또는 Claude Code로 27행 중 3행을 제외하고 승인한 24행으로 학습 흐름을 확인합니다."></a>
 
 <p align="center">
-  <a href="https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.2#install"><strong>내 컴퓨터에 맞는 버전 받기</strong></a>　·　
-  <a href="#화면-둘러보기">화면 둘러보기</a>　·　
-  <a href="#처음-사용하기">처음 사용하기</a>　·　
-  <a href="#자주-묻는-질문">자주 묻는 질문</a>
+  <a href="#eduprocess-다운로드"><strong>무료 다운로드 · Windows / Mac</strong></a>　·　
+  <a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><strong>단계별 화면 보기 ↗</strong></a>　·　
+  <a href="https://leehongseok0223-design.github.io/eduprocess-app/edu-example.csv">예제 CSV 받기 ↓</a>
 </p>
+
+**Eduprocess**는 구독 중인 AI와 엑셀·CSV 수업 기록을 전처리하고, **승인한 작업표에서 바로 프로세스 맵**을 여는 무료 데스크톱 앱입니다.
+
+## 처음 사용하기
+
+### 1. 내 AI 연결
+
+구독 계정에 맞는 도구를 컴퓨터에 설치하고 로그인하세요.
+
+| 내 계정 | 설치할 도구 | 연결 예시 |
+| --- | --- | --- |
+| **ChatGPT** | [Codex CLI](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) | [Codex 연결 화면](./codex-home.png) |
+| **Claude** | [Claude Code](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan) | [Claude Code 연결 화면](./claude-home.png) |
+
+**전처리 → 내 AI 연결**에서 도구를 선택하고 [예제 CSV](./edu-example.csv)를 엽니다. AI 이용 범위는 [각 서비스의 요금제](#자주-묻는-질문)에 따라 달라집니다.
+
+### 2. AI에게 정리를 요청하고 변경할 행 승인하기
+
+```text
+Case ID가 TEST로 시작하는 행을 제외해 줘.
+```
+
+27행 중 `TEST-01`에 해당하는 3행이 노란색으로 표시됩니다. 제외할 행이 맞으면 **승인**을 누르세요. 작업표에 **24행**이 남습니다.
+
+[![Codex에 요청한 조건과 작업표에서 미리 표시된 TEST-01 기록 3행, 승인과 취소 버튼](./codex-preview.png)](./codex-preview.png)
+
+[Claude Code로 같은 요청 보기](./claude-preview.png)
+
+### 3. 승인한 작업표에서 프로세스 맵 열기
+
+**확정하고 맵 보기**를 누르면 [열 역할 확인](./column-review.png) 화면이 열립니다. 케이스 ID, 활동명, 시작·종료 시각을 확인한 뒤 같은 버튼을 한 번 더 누르세요. 파일을 다시 올릴 필요 없이 맵이 열립니다.
+
+**자료를 본 다음엔 무엇을 했을까요?** 8개 케이스 중 6개는 강의를 시청했고 2개는 퀴즈에 응시했습니다. 두 경로 모두 과제 제출로 이어졌습니다.
+
+[![승인한 24행의 프로세스 맵. 자료 열람 8회에서 강의 시청 6회와 퀴즈 응시 2회로 갈라진 뒤 과제 제출 8회로 합쳐집니다.](./example-map.png)](./example-map.png)
+
+가상 수업 기록과 모의 AI 응답으로 앱에서 재현한 화면입니다. [단계별 화면 보기 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#tour)
 
 ## Eduprocess 다운로드
 
-**무료 · 시험판 1.3.2**　수업 기록을 직접 편집하고 학생들이 어떤 순서로 활동했는지 살펴보세요.
+**무료 · 시험판 1.3.2**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
@@ -25,6 +61,11 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.2 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/SHA256SUMS.txt)
 
 ## 화면 둘러보기
+
+앱의 **분석** 탭에서 수학 수업 예시를 열면 개별 경로, 집단 비교, 학습 애니메이션까지 볼 수 있습니다.
+
+<details>
+<summary><strong>분석 화면 8개 펼치기</strong></summary>
 
 ### 어떤 활동 다음에 과제를 제출했을까요?
 
@@ -51,19 +92,28 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 | [![학습자별로 각 활동에 머문 시간을 비교하는 히트맵](./heatmap.png)](./heatmap.png) | [![활동 수와 종류를 기준으로 그린 학습자 분포](./learners.png)](./learners.png) |
 | 같은 활동에 머문 시간을 색으로 비교합니다. | 참여한 활동의 종류와 횟수를 함께 살펴봅니다. |
 
-## 처음 사용하기
-
-1. **전처리** 탭에 엑셀 또는 CSV 파일을 놓습니다. 먼저 둘러보고 싶다면 **분석** 탭에서 예시 데이터를 선택할 수 있습니다.
-2. **작업표**에서 필터와 정렬, 찾기·바꾸기, 채우기, 수식을 사용합니다. AI를 연결한 경우 질문으로 정리 방법을 요청하고 적용 전후를 비교해 보세요.
-3. **분석**에서 한 경로를 구분할 값과 활동명, 시각을 확인합니다. 왼쪽 **학습 흐름** 메뉴에서 전체 흐름, 개별 흐름, 히트맵, 학습 애니메이션을 오갈 수 있습니다.
-4. **결과 다운로드**로 정리한 엑셀이나 이벤트 로그 CSV를 저장합니다. 톱니바퀴 **설정 → 결과 저장 위치**에서 기본 폴더를 고를 수 있습니다.
+</details>
 
 ## 자주 묻는 질문
 
 <details>
-<summary><strong>AI 계정이 필요한가요?</strong></summary>
+<summary><strong>내 구독으로 AI를 사용할 수 있나요?</strong></summary>
 
-수동 모드로 표를 편집하고 분석할 수 있습니다. 개인 AI를 쓰려면 해당 컴퓨터에 Codex 또는 Claude Code를 설치하고 **설정 → 내 AI 연결**에서 선택하세요. 각 서비스의 이용 조건과 사용량 한도가 적용됩니다. 로컬 Qwen을 사용하려면 별도 모델 서비스가 필요합니다.
+현재 요금제에서 [Codex](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) 또는 [Claude Code](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan)를 지원하면 해당 구독 계정으로 로그인해 연결할 수 있습니다. AI 사용량과 한도는 각 서비스의 요금제를 따릅니다.
+
+</details>
+
+<details>
+<summary><strong>AI 없이 직접 정리할 수도 있나요?</strong></summary>
+
+네. 수동 모드에서 필터, 정렬, 찾기·바꾸기, 채우기, 수식을 사용한 뒤 같은 방식으로 맵을 열 수 있습니다. 로컬 Qwen을 쓰려면 별도 모델 서비스가 필요합니다.
+
+</details>
+
+<details>
+<summary><strong>정리한 표는 어떻게 저장하나요?</strong></summary>
+
+분석 화면의 **결과 다운로드**에서 정리한 엑셀이나 이벤트 로그 CSV를 저장하세요. **설정 → 결과 저장 위치**에서 기본 폴더를 지정할 수 있습니다.
 
 </details>
 
@@ -77,7 +127,7 @@ Mac은 macOS 13 이상을 지원합니다. 화면 왼쪽 위 **Apple 메뉴 → 
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/?v=1.3.2#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 설치한 1.3.0부터 **설정 → 업데이트 확인**에서 새 버전을 확인할 수 있습니다. 자동 확인은 설정에서 켜거나 끌 수 있습니다. 이전 버전을 쓰고 있다면 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
 
 </details>
 
