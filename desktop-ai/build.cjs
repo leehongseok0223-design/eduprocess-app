@@ -136,6 +136,10 @@ function ESe({describe,tools,...props}){
 }
 `+bundle.slice(end))
 edit('dist/assets/index-D9swQtRk.css',[
+  ['button.ep-settings-button{display:inline-grid;place-items:center;flex:none;width:39px;height:39px;min-height:34px;padding:0;border-radius:10px;color:#35586d;background:#fff;border:1px solid #d5e1e9;cursor:pointer}',
+   'button.ep-settings-button{display:inline-grid;place-items:center;flex:none;width:39px;height:39px;min-height:34px;padding:0;border-radius:0;color:#35586d;background:transparent;border:0;box-shadow:none;cursor:pointer}'],
+  ['.coral-toolbar-actions button.ep-settings-button{width:34px;height:34px;border-radius:7px}', '.coral-toolbar-actions button.ep-settings-button{width:34px;height:34px}'],
+  ['.coral-toolbar-actions button.ep-settings-button:hover{background:#edf7fa;color:#00676a}', '.coral-toolbar-actions button.ep-settings-button:hover{background:transparent;color:#00676a}'],
   ['--analysis-rail-width:244px','--analysis-rail-width:184px'],
   ['--analysis-rail-width:210px','--analysis-rail-width:176px'],
   ['.coral-workspace{padding-left:244px}', '.coral-workspace{padding-left:var(--analysis-rail-width,184px)}'],
@@ -145,7 +149,7 @@ edit('dist/assets/index-D9swQtRk.css',[
 ])
 const stylesheet = 'dist/assets/index-D9swQtRk.css'
 files.set(stylesheet,files.get(stylesheet)+`
-#root button.ep-settings-button,#root button.ep-settings-button:hover{border:0;background:transparent;box-shadow:none}
+#root button.ep-settings-button:focus-visible{outline:2px solid #257eac;outline-offset:2px}
 .wf .wf-coach-heading>.wf-summary-trigger{white-space:nowrap;font-size:13px;font-weight:600;color:#245575;background:#edf6fd;border:1px solid #bbd3e4;padding:6px 11px;border-radius:8px}
 .wf .wf-coach-heading>.wf-summary-trigger:hover{background:#dfeffc}
 dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88dvh;padding:0;border:0;border-radius:16px;box-shadow:0 18px 64px #173a5130;background:white;color:#183e53}
