@@ -12,7 +12,7 @@ assert(['store','preview','stable'].includes(pkg.updateChannel))
 assert.deepEqual(require(path.join(dst,'package.json')),pkg)
 const release = process.argv[4] === '--release'
 const files = new Map()
-if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.4'}))
+if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.5'}))
 function edit(name, pairs) {
   let code = files.get(name) ?? fs.readFileSync(path.join(src,name),'utf8')
   for (const [before,after] of pairs) {

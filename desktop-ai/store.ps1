@@ -7,7 +7,7 @@ $stage = (New-Item -Type Directory -Path (Join-Path $env:TEMP ("edu-stage-" + [g
 Copy-Item "$source\app" $stage -Recurse
 Copy-Item "$source\Assets" $stage -Recurse
 $manifest = [IO.File]::ReadAllText("$source\AppxManifest.xml")
-[IO.File]::WriteAllText("$stage\AppxManifest.xml",$manifest.Replace('Version="1.3.2.0"','Version="1.3.4.0"').Replace('#174E73','transparent'))
+[IO.File]::WriteAllText("$stage\AppxManifest.xml",$manifest.Replace('Version="1.3.2.0"','Version="1.3.5.0"').Replace('#174E73','transparent'))
 node "$PSScriptRoot\build.cjs" "$source\app\resources\app" "$stage\app\resources\app" --release
 if ($LASTEXITCODE) {throw 'Build failed'}
 node "$PSScriptRoot\check-icon.cjs" "$stage\app\Eduprocess.exe"

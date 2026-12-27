@@ -16,7 +16,7 @@ ditto "$source_app" "$copy"
 node "$here/build.cjs" "$source_app/Contents/Resources/app" "$copy/Contents/Resources/app" "${3:-}"
 if [[ "${3:-}" == --release ]]; then
   for key in CFBundleVersion CFBundleShortVersionString; do
-    /usr/libexec/PlistBuddy -c "Set :$key 1.3.4" "$copy/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Set :$key 1.3.5" "$copy/Contents/Info.plist"
   done
 fi
 cp "$here/icons/Eduprocess.icns" "$copy/Contents/Resources/Eduprocess.icns"
