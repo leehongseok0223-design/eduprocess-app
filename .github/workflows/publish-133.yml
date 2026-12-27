@@ -1,0 +1,163 @@
+name: Package Eduprocess 1.3.3
+on:
+  push:
+    branches: [release/1.3.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, arch: win32 }
+          - { runner: macos-15-intel, arch: x64, sha: '8c504405a0607748f9d45a3ec7a59896fdfc279d584f134a917ab74701d95b13' }
+          - { runner: macos-26, arch: arm64, sha: '3cea6e03fda69cb6d3a812dd34f9a8f41c2ea1d174bf1a84b16d8623b4cb8182' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test shared logic
+        shell: bash
+        run: node --test desktop-ai/*.test.cjs
+      - name: Build and launch the Mac preview
+        if: runner.os == 'macOS'
+        env:
+          ARCH: ${{ matrix.arch }}
+          SHA: ${{ matrix.sha }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/Eduprocess-Mac-$ARCH.zip" -o "$RUNNER_TEMP/base.zip"
+          echo "$SHA  $RUNNER_TEMP/base.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/base.zip" "$RUNNER_TEMP/base"
+          app="$RUNNER_TEMP/Eduprocess.app"
+          bash desktop-ai/build-mac.sh "$RUNNER_TEMP/base/Eduprocess.app" "$app" --release
+          for file in "$app/Contents/Resources/app/"*.cjs "$app/Contents/Resources/app/dist/assets/index-Cc9od9kV.js"; do
+            node --check "$file"
+          done
+          "$app/Contents/MacOS/Eduprocess" --user-data-dir="$RUNNER_TEMP/profile" >"$RUNNER_TEMP/launch.log" 2>&1 &
+          pid=$!
+          sleep 10
+          if ! kill -0 "$pid"; then cat "$RUNNER_TEMP/launch.log"; exit 1; fi
+          kill "$pid"
+          ditto -c -k --keepParent "$app" "Eduprocess-Mac-$ARCH.zip"
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $file = 'Eduprocess-Windows-x64.exe'
+          curl.exe -fsSL --retry 3 "https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.2/$file" -o $file
+          if ((Get-FileHash $file).Hash -ne '8964e1ac384952b1178455f4314b72fa2fc32bdd2f826d89a1bcc1dcc06635a1') {throw 'Unexpected base installer'}
+          $ErrorActionPreference = 'Stop'
+          Add-Type -AssemblyName UIAutomationClient
+          Add-Type -AssemblyName UIAutomationTypes
+          # Win32 MessageBox buttons may not expose the UI Automation Invoke pattern on Server.
+          $buttons = @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class TestSetupDialog {
+            [DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr dlg, int id);
+            [DllImport("user32.dll")] static extern bool PostMessageW(IntPtr button, uint msg, IntPtr w, IntPtr l);
+            [DllImport("kernel32.dll", SetLastError=true)]
+            public static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+            public static bool ChooseYes(IntPtr dlg) {
+              var button = GetDlgItem(dlg, 6); // IDYES
+              return button != IntPtr.Zero && PostMessageW(button, 0x00F5, IntPtr.Zero, IntPtr.Zero); // BM_CLICK
+            }
+          }
+          '@
+          $buttons | Set-Content -Encoding UTF8 TestSetupDialog.cs
+          Add-Type -Path .\TestSetupDialog.cs
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Eduprocess'
+          $exe = Join-Path $root 'Eduprocess.exe'
+          $profileDir = Join-Path $env:LOCALAPPDATA 'Eduprocess Desktop'
+          $marker = Join-Path $profileDir 'test-profile.txt'
+          $uninstall = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Eduprocess'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or (Test-Path $root) -or (Test-Path $profileDir)) {
+            throw 'Expected a clean hosted runner'
+          }
+          function Install-Release([string]$Directory,[string]$Version) {
+            $setup = Join-Path $Directory 'Eduprocess-Windows-x64.exe'
+            $proc = Start-Process -FilePath (Resolve-Path $setup).Path -PassThru
+            $limit = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Milliseconds 200
+              $proc.Refresh()
+              if ($proc.HasExited -or (Get-Date) -gt $limit) { throw 'Missing installation prompt' }
+            } until ($proc.MainWindowHandle -ne 0)
+            $dlg = [System.Windows.Automation.AutomationElement]::FromHandle($proc.MainWindowHandle)
+            if ($dlg.Current.ProcessId -ne $proc.Id -or $dlg.Current.Name -ne "Eduprocess $Version") {
+              throw 'Unexpected prompt'
+            }
+            $condition = [System.Windows.Automation.PropertyCondition]::new(
+              [System.Windows.Automation.AutomationElement]::AutomationIdProperty, '6')
+            $yes = $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+            if (!$yes) { throw 'Missing Yes button in setup' }
+            if (![TestSetupDialog]::ChooseYes($proc.MainWindowHandle)) { throw 'Could not select Yes in setup' }
+            Write-Host "Confirmed the Eduprocess installer prompt for $Version"
+            if (!$proc.WaitForExit(90000) -or $proc.ExitCode -ne 0) {
+              throw "Installation failed for $Version. Program present: $(Test-Path $exe)"
+            }
+            $registration = Get-ItemProperty $uninstall
+            if ($registration.DisplayVersion -ne $Version -or $registration.InstallLocation -ne $root) {
+              throw 'Unexpected version or install path'
+            }
+            $shell = New-Object -ComObject WScript.Shell
+            foreach ($folder in 'DesktopDirectory','Programs') {
+              $shortcut = Join-Path ([Environment]::GetFolderPath($folder)) 'Eduprocess.lnk'
+              if (!(Test-Path $shortcut) -or $shell.CreateShortcut($shortcut).TargetPath -ne $exe) {
+                throw "Invalid shortcut in $folder"
+              }
+            }
+            $limit = (Get-Date).AddSeconds(45)
+            do {
+              Start-Sleep -Milliseconds 300
+              $window = Get-Process -Name Eduprocess -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -eq $exe -and $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+              if ((Get-Date) -gt $limit) { throw 'Installed window did not open' }
+            } until ($window)
+            if (!$window.CloseMainWindow() -or !$window.WaitForExit(45000)) { throw 'Normal close failed' }
+            Write-Host "Installed and opened $Version. Verified Start menu, desktop and uninstall entry."
+          }
+          Install-Release '.' '1.3.2'
+          Copy-Item $root direct -Recurse
+          node desktop-ai/build.cjs "$root/resources/app" direct/resources/app --release
+          if ($LASTEXITCODE) { throw 'Patch failed' }
+          Move-Item -LiteralPath $file -Destination base.exe
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" desktop-ai/release.iss
+          if ($LASTEXITCODE) { throw 'Packaging failed' }
+          $test = Start-Process -FilePath (Resolve-Path $file).Path -ArgumentList '/VERYSILENT','/NORESTART' -WindowStyle Hidden -Wait -PassThru
+          if ($test.ExitCode) { throw 'Install failed' }
+          $new = "$env:LOCALAPPDATA/Programs/EduprocessDirect"
+          node desktop-ai/check-icon.cjs $file "$new/Eduprocess.exe"
+          if ($LASTEXITCODE) { throw 'Icon mismatch' }
+          $app = Start-Process -FilePath "$new/Eduprocess.exe" -PassThru
+          Start-Sleep 12
+          if ($app.HasExited -or !$app.MainWindowHandle) {throw 'Launch failed'}
+          $app.CloseMainWindow()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.arch }}
+          path: |
+            Eduprocess-Windows-x64.exe
+            Eduprocess-Mac-*.zip
+          if-no-files-found: error
+  publish:
+    if: github.ref == 'refs/heads/release/1.3.3'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum Eduprocess-Windows-x64.exe Eduprocess-Mac-{arm64,x64}.zip > SHA256SUMS.txt
+          gh release create v1.3.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Eduprocess 1.3.3" --notes "개인 AI 연결과 활동명 통합, 작업표 미리보기 및 화면 배치를 개선했습니다. 기존 앱을 종료한 뒤 직접 설치하세요. Windows에서는 Eduprocess Direct 바로가기를 사용하세요. Apple 공증 및 Windows 게시자 서명 전 시험판입니다. 자동 업데이트 대상이 아닙니다." Eduprocess-* SHA256SUMS.txt

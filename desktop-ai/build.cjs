@@ -10,7 +10,9 @@ assert.equal(pkg.version,'1.3.2')
 assert(['win32-x64','darwin-arm64','darwin-x64'].includes(pkg.target))
 assert(['store','preview','stable'].includes(pkg.updateChannel))
 assert.deepEqual(require(path.join(dst,'package.json')),pkg)
+const release = process.argv[4] === '--release'
 const files = new Map()
+if(release) files.set('package.json',JSON.stringify({...pkg,version:'1.3.3'}))
 function edit(name, pairs) {
   let code = files.get(name) ?? fs.readFileSync(path.join(src,name),'utf8')
   for (const [before,after] of pairs) {
@@ -20,7 +22,7 @@ function edit(name, pairs) {
   files.set(name,code)
 }
 edit('main.cjs',[
-  ["'Eduprocess Desktop'","'Eduprocess AI Preview'"],
+  ...(release ? [] : [["'Eduprocess Desktop'","'Eduprocess AI Preview'"]]),
   ["ipcMain.handle('eduprocess:results',",`const installClient = require('./client.cjs').installer()
   ipcMain.handle('eduprocess:install-client',async(event,tool)=>{
     if(!trusted(event.sender)||event.senderFrame!==event.sender.mainFrame) return 'blocked'
@@ -185,7 +187,7 @@ require('./sidebar.cjs')(edit,ui)
 files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
 require('./patch-activities.cjs')(files,ui)
-if(pkg.target.startsWith('darwin-')){
+if(!release && pkg.target.startsWith('darwin-')){
   edit('updates.cjs',[['let enabled=true;', 'let enabled=false;']])
 }
 for(const [name,code] of files) fs.writeFileSync(path.join(dst,name),code)

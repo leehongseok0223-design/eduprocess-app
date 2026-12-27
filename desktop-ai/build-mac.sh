@@ -13,7 +13,12 @@ mkdir -p "$(dirname "$dest")"
 stage="$(mktemp -d "$(dirname "$dest")/.edu-preview.XXXXXXXX")"
 copy="$stage/Eduprocess AI Preview.app"
 ditto "$source_app" "$copy"
-node "$here/build.cjs" "$source_app/Contents/Resources/app" "$copy/Contents/Resources/app"
+node "$here/build.cjs" "$source_app/Contents/Resources/app" "$copy/Contents/Resources/app" "${3:-}"
+if [[ "${3:-}" == --release ]]; then
+  for key in CFBundleVersion CFBundleShortVersionString; do
+    /usr/libexec/PlistBuddy -c "Set :$key 1.3.3" "$copy/Contents/Info.plist"
+  done
+fi
 cp "$here/icons/Eduprocess.icns" "$copy/Contents/Resources/Eduprocess.icns"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleIconFile Eduprocess.icns' "$copy/Contents/Info.plist"
 # Keep embedded frameworks intact. Sign just the modified preview bundle locally.
