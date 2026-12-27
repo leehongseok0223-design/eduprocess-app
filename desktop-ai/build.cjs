@@ -154,6 +154,16 @@ edit('dist/assets/index-D9swQtRk.css',[
 const stylesheet = 'dist/assets/index-D9swQtRk.css'
 files.set(stylesheet,files.get(stylesheet)+`
 #root button.ep-settings-button:focus-visible{outline:2px solid #257eac;outline-offset:2px}
+/* Center the upload status within the space below the header and breadcrumb. */
+#root .coral-setup:has(.setup-drop>.file-read-progress){
+  display:flex;flex-direction:column;min-height:100dvh;padding-bottom:0;
+  & .setup-content{display:flex;flex:1;align-items:center;padding-block:16px}
+  & .setup-import{width:100%;margin-block:0}
+  & .setup-drop{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;min-height:clamp(210px,36vh,300px);padding:24px}
+  & .setup-drop label{padding:0;cursor:progress}
+  & .file-read-progress{margin:0}
+  & .file-read-progress-label{justify-content:center;align-items:center;text-align:center}
+}
 .wf .wf-coach-heading>.wf-summary-trigger{white-space:nowrap;font-size:13px;font-weight:600;color:#245575;background:#edf6fd;border:1px solid #bbd3e4;padding:6px 11px;border-radius:8px}
 .wf .wf-coach-heading>.wf-summary-trigger:hover{background:#dfeffc}
 dialog.wf-summary-dialog{margin:auto;inset:0;width:min(520px,92vw);max-height:88dvh;padding:0;border:0;border-radius:16px;box-shadow:0 18px 64px #173a5130;background:white;color:#183e53}
