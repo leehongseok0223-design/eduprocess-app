@@ -1,5 +1,5 @@
 'use strict';
-const screenshot=name=>name+'.png?v=135-ui';
+const screenshot=name=>name+'.png?v=137-ui';
 const pages = {
   animation:['주차별로 학습자가 마지막으로 참여한 활동을 재생하는 화면','왼쪽 학습 흐름에서 학습 애니메이션을 선택하고, 재생을 눌러 시간에 따른 변화를 살펴보세요.'],
   heatmap:['학습자와 활동별로 기록된 시간을 색으로 표시한 히트맵','같은 활동에 머문 시간이 학습자마다 어떻게 다른지 색으로 비교하세요.'],
@@ -86,7 +86,7 @@ tabGroup('.hero-tools',heroPanel,button=>{
   const name=button.dataset.id;
   heroImage.alt=pages[name][0];
   heroImage.src=screenshot(name);
-  heroPanel.querySelector('figcaption span').textContent=name==='sheet'?'가상 수업 기록 · 모의 AI 응답':'Eduprocess 1.3.5 · 예제 화면';
+  heroPanel.querySelector('figcaption span').textContent=name==='sheet'?'가상 수업 기록 · 모의 AI 응답':'Eduprocess · 예제 화면';
 });
 enableViewer(heroImage,document.querySelector('#enlarge-hero'));
 enableViewer(document.querySelector('.install-preview img'),document.querySelector('#enlarge-install'),'sheet');
@@ -190,12 +190,12 @@ const repo='leehongseok0223-design/eduprocess-app';
 const hosts='https://github.com/'+repo+'/releases/download/';
 const programs={
   arm:['Eduprocess-Mac-arm64.zip','Eduprocess-update.json'],
-  windows:['Eduprocess-Windows-x64.exe','Eduprocess-update-windows-x64.json']
+  windows:['Eduprocess-Windows-x64.exe','Eduprocess-update-direct-windows-x64.json']
 };
 const packages=[...document.querySelectorAll('[data-platform]')];
 const downloads=[...document.querySelectorAll('.actions [data-download]')];
 const guideButtons=[...document.querySelectorAll('button[data-os]')];
-const current='v1.3.5';
+const current='v1.3.7';
 let manual=false;
 function guide(os){
   guideButtons.forEach(b=>{
@@ -242,7 +242,9 @@ function complete(entry){
   const tag=entry?.tag_name;
   if(typeof tag!=='string'||!/^v(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/.test(tag)||compareVersion(tag,current)<0||
     entry.draft!==false||typeof entry.prerelease!=='boolean'||!Array.isArray(entry.assets))return false;
-  const required=['SHA256SUMS.txt',...Object.values(programs).flatMap(p=>p.slice(0,2))];
+  // The pinned release has verified manual downloads. Only promote a newer
+  // release automatically when both in-app update manifests are also present.
+  const required=['SHA256SUMS.txt',...Object.values(programs).flatMap(files=>tag===current?[files[0]]:files)];
   return required.every(name=>entry.assets.some(a=>a?.name===name&&a.state==='uploaded'&&a.browser_download_url===hosts+tag+'/'+name&&
     Number.isSafeInteger(a.size)&&a.size>0&&a.size<=536870912&&typeof a.digest==='string'&&/^sha256:[a-f0-9]{64}$/.test(a.digest)));
 }
@@ -267,6 +269,7 @@ async function releases(){
     }
     for(const link of downloads)link.href=prefix+programs[link.dataset.download][0];
     document.querySelector('#checksum').href=prefix+'SHA256SUMS.txt';
+    document.querySelector('#release-notes').href='https://github.com/'+repo+'/releases/tag/'+latest.tag_name;
     document.querySelectorAll('[data-version]').forEach(s=>s.textContent=(latest.prerelease?'시험판 ':'')+latest.tag_name);
     document.querySelectorAll('[data-beta]').forEach(s=>s.hidden=!latest.prerelease);
   }catch{}

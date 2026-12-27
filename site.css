@@ -202,7 +202,7 @@ h3{font-size:23px;margin:12px 0;letter-spacing:-.04em}
 .install .beta a,.faq details a{text-decoration:underline;text-underline-offset:4px}
 .checks{margin-top:12px;color:var(--muted);font-size:14px}
 .checks summary{cursor:pointer}
-.checks a,.compat a{text-decoration:underline;text-underline-offset:4px}
+.checks a,.compat a,.release a{text-decoration:underline;text-underline-offset:4px}
 .compat{flex-wrap:wrap}
 .packages,.downloads{display:grid;gap:10px;margin:22px 0 14px}
 .package{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;min-height:78px;padding:12px 18px;border:1px solid #bfd5e0;border-radius:13px;background:white;color:var(--sea);transition:background .15s}

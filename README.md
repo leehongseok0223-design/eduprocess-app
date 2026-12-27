@@ -1,4 +1,4 @@
-<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png?v=135-ui" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름까지. 승인한 시트의 24행으로 만든 프로세스 맵입니다."></a>
+<a href="https://leehongseok0223-design.github.io/eduprocess-app/#tour"><img src="./readme.png?v=137-ui" width="100%" alt="Eduprocess by CORAL SIG · 수업 기록에서 학습 흐름까지. 승인한 시트의 24행으로 만든 프로세스 맵입니다."></a>
 
 <p align="center">
   <a href="#eduprocess-다운로드"><strong>무료 다운로드 · Windows / Mac</strong></a>　·　
@@ -20,6 +20,8 @@
 | **Claude** | [Claude Code](https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan) | [Claude Code 연결 화면](./claude-home.png) |
 
 **전처리 → 내 AI 연결**에서 도구를 선택하고 [예제 CSV](./edu-example.csv)를 엽니다. AI 이용 범위는 [각 서비스의 요금제](#자주-묻는-질문)에 따라 달라집니다.
+
+“너 누구야?”라고 물으면 이 대화에 연결된 모델 이름을 알려줍니다. 다른 도구를 선택하려면 대화창 위의 AI 이름을 누르세요.
 
 ### 2. AI에게 정리를 요청하고 변경할 행 승인하기
 
@@ -51,21 +53,23 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 
 ## Eduprocess 다운로드
 
-결측치는 대화창에서 “결측치 찾아줘”라고 물어보세요. 변경 사항을 미리 보고 적용한 뒤 시트의 **다운로드**를 누르면 맵을 열기 전에도 Excel로 저장할 수 있습니다. “너 누구야?”라고 물으면 이 대화에 연결된 모델 이름을 알려줍니다. 대화창 위의 AI 이름을 누르면 다른 도구를 선택할 수 있습니다.
+**1.3.7에서 달라진 점**
 
-**무료 · 시험판 1.3.5**　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
+AI에 “결측치는 뭐야?”라고 물은 뒤 “그럼 이 파일은?”이라고 이어서 물어보세요. 최근 대화와 현재 작업표 집계를 참고해 답합니다. URL을 활동명으로 바꾸자는 제안에 “ㅇㅇ”이라고 답하면 미리보기가 열리고, 승인 후에만 작업표가 바뀝니다.
+
+**무료 · 시험판 1.3.7**　[변경 사항 ↗](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.7)　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
-| **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 스토어에서 설치하고 업데이트합니다. |
-| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
-| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 설치 후 **설정 → 업데이트 확인**에서 업데이트할 수 있습니다. |
+| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
+| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
 Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 확인하세요.
 
 > 직접 받는 ZIP과 EXE는 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.5 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.5/SHA256SUMS.txt)
+[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.7 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/SHA256SUMS.txt)
 
 ## 화면 둘러보기
 
@@ -142,7 +146,7 @@ Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼�
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-Microsoft Store에서 설치했다면 Store에서 업데이트하세요. 직접 받은 시험판을 업데이트하려면 기존 앱을 종료하고 [최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 내 컴퓨터에 맞는 파일을 받으세요.
+Microsoft Store에서 설치했다면 앱의 **설정 → 업데이트 확인** 또는 Microsoft Store에서 새 버전을 받으세요. 이전에 EXE나 ZIP으로 설치한 분은 작업을 저장하고 앱을 종료한 뒤 [설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 1.3.7을 한 번만 받아 설치하세요. 이후 서명된 업데이트가 제공되면 앱에서 바로 설치할 수 있습니다.
 
 </details>
 
