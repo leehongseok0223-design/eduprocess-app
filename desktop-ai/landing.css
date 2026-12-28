@@ -14,6 +14,9 @@
     & .dh-examples button{min-height:80px;padding-block:12px}
   }
   & .dh-drop{min-height:0;flex:0 0 clamp(180px,30vh,300px);padding:12px 20px}
+  & .dh-upload-actions{display:flex;align-items:stretch;justify-content:center;gap:10px;margin-top:20px}
+  & .dh-upload-actions .dh-primary{margin-top:0}
+  & .dh-upload-actions .dh-outline{color:var(--dh-accent);font-size:15px}
   & .dh-recent .dh-section-heading{margin:clamp(12px,3vh,28px) 0 12px}
   & .dh-list{overflow-y:auto;overscroll-behavior:contain;min-height:0}
   & .dh-work:focus-visible{outline-offset:-3px}
@@ -21,7 +24,7 @@
   @media(max-height:720px){
     & .dh-upload-icon{height:44px;width:44px;margin-bottom:8px}
     & .dh-upload-icon svg{width:26px}
-    & .dh-primary{margin-top:12px}
+    & .dh-upload-actions{margin-top:12px}
     & .dh-empty,& .dh-work{padding-block:12px}
   }
   @media(max-height:600px){
@@ -29,7 +32,7 @@
   & .dh-main{margin-block:10px}
     & .dh-drop{flex-basis:96px;flex-direction:row;gap:16px}
     & .dh-upload-icon{display:none}
-    & .dh-primary{margin-top:0}
+    & .dh-upload-actions{margin-top:0}
     & .dh-drop h2{font-size:16px}
   }
 }

@@ -38,10 +38,12 @@ function New-EduprocessWindowsBuild {
     node "$PSScriptRoot\check-icon.cjs" "$app\Eduprocess.exe"
     if ($LASTEXITCODE) { throw 'Unexpected Eduprocess executable icon' }
     Copy-Item -LiteralPath "$PSScriptRoot\icons\Eduprocess.ico" -Destination "$app\resources\Eduprocess.ico" -Force
-    foreach ($file in Get-ChildItem "$out\*.cjs","$out\dist\assets\index-Cc9od9kV.js","$out\dist\assets\preprocessingWorkflow.worker-v1.js") {
+    foreach ($file in Get-ChildItem "$out\*.cjs","$out\dist\assets\index-Cc9od9kV.js","$out\dist\assets\DesktopLanding-CYAwYT2V.js","$out\dist\assets\preprocessingWorkflow.worker-v1.js") {
         node --check $file.FullName
         if ($LASTEXITCODE) { throw "Invalid JavaScript in $($file.Name)" }
     }
+    node "$PSScriptRoot\check-codex-login.cjs" $out
+    if ($LASTEXITCODE) { throw 'Codex sign-in check failed' }
     node "$PSScriptRoot\check-suggestion.cjs" $out
     if ($LASTEXITCODE) { throw 'Worksheet suggestion check failed' }
     if ($Channel -eq 'Store') {

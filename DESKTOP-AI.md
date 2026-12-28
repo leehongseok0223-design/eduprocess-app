@@ -12,7 +12,7 @@ Windows와 Mac 모두 같은 `build.cjs`를 사용합니다. 화면, 활동명 �
 node --test desktop-ai/*.test.cjs
 ```
 
-## 1.3.7 빌드와 업데이트
+## 1.3.8 빌드와 업데이트
 
 현재 빌드의 버전은 `desktop-ai/release.iss`의 `AppVersion`에서 가져옵니다. 미리보기와 직접 설치판, Mac 앱에는 같은 버전이 표시됩니다. Store 패키지에는 마지막에 `.0`이 붙습니다.
 
@@ -54,7 +54,7 @@ GitHub의 해당 버전 시험판에 `Eduprocess-Windows-x64.exe`와 `Eduprocess
 Store 제출용 패키지를 만들려면 이 PC에 Microsoft Store에서 설치한 Eduprocess x64와 Windows SDK의 MakeAppx, MakePri가 필요합니다. 설치본에서는 패키지 ID와 매니페스트를 가져옵니다. 스크립트는 밝은 테마와 어두운 테마용 [작업 표시줄 아이콘](https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction)을 리소스 인덱스에 등록하고 투명한 모서리를 검사합니다.
 
 ```powershell
-./desktop-ai/store.ps1 -MakeAppx $makeAppx -Output "$outputDir\Eduprocess-1.3.7.0-x64.msix"
+./desktop-ai/store.ps1 -MakeAppx $makeAppx -Output "$outputDir\Eduprocess-1.3.8.0-x64.msix"
 ```
 
 이 MSIX는 Partner Center 제출용입니다. 실제 설치와 업데이트는 스토어에서 인증하고 배포한 패키지로 확인합니다.
@@ -77,6 +77,8 @@ node desktop-ai/sign-update.cjs "$app/Contents/Resources/app" "$outputDir" "$key
 
 ## 확인할 동작
 
+- **전처리 → 100행 예제 열기**에서 가상 학습자 20명의 기록이 100행, 8열로 열립니다. 학습시간 3칸, 참여점수 4칸, 접속기기 3칸이 비어 있고 중복 행은 2개입니다. 0점은 실제 값입니다. **확정하고 맵 보기**에서 학번, 활동명, 시작시각, 종료시각이 자동으로 연결되는지 확인하세요.
+- Windows의 **내 AI 연결 → Codex → 로그인**에서 기본 브라우저에 ChatGPT 계정 선택 또는 로그인 화면이 열립니다. 로그인이 끝나면 상태가 자동으로 바뀝니다. 브라우저를 닫았다면 **로그인**을 다시 눌러 같은 요청을 열 수 있습니다. Codex는 기존 Eduprocess 전용 프로필을 사용합니다.
 - Codex를 선택하고 “너 누구야?”라고 물으면 “이 대화에 연결된 모델은 **Codex**입니다.”라고 답합니다. Claude Code로 전환하면 같은 질문에 **Claude Code**가 표시되는지 확인합니다.
 - 시트에서 셀을 수정하거나 행을 제외한 뒤 **첫 열 고정** 옆의 **다운로드**를 누르면 `EduProcess-worksheet.xlsx`를 저장할 수 있습니다. 열 너비가 좁을 때는 다운로드 아이콘만 보입니다.
 - Excel 파일에는 적용한 변경과 활동명이 반영됩니다. 화면 필터와 선택 영역에 관계없이 현재 시트 전체를 저장합니다. 이름이나 학번도 그대로 포함되므로 파일을 공유하기 전에 확인하세요.

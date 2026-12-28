@@ -46,6 +46,18 @@ edit('host.cjs',[
   ['"unavailable",version:l}}catch{return{status:"unavailable"}}}', '"unavailable",version:l}}catch{return{status:"unavailable",version:l}}}catch{return{status:"unavailable"}}}']
 ])
 edit('dist/assets/DesktopLanding-CYAwYT2V.js',[
+  ['function Fe({samples:B,onSample:V})',require('./preprocessing-example.cjs').toString()+'\nfunction Fe({samples:B,onSample:V})'],
+  ['s.jsxs("button",{type:"button",className:"dh-primary","aria-keyshortcuts":',
+   's.jsxs("div",{className:"dh-upload-actions",children:[s.jsxs("button",{type:"button",className:"dh-primary","aria-keyshortcuts":'],
+  ['?"Ctrl+O":"⌘O"})]})]}),r&&T',`?"Ctrl+O":"⌘O"})]}),
+    s.jsxs("button",{type:"button",className:"dh-outline",disabled:c,"data-sample":"preprocessing",
+      title:a("가상 학습 기록으로 결측치와 중복 행을 찾아보세요.","Practice finding missing values and duplicate rows in synthetic learning records."),
+      onClick:event=>{
+        event.stopPropagation()
+        R(new File([preprocessingExample(h)],a("전처리 예제 100행.csv","Preprocessing example 100 rows.csv"),{type:"text/csv"}))
+      },
+      children:[s.jsx(ce,{size:17,"aria-hidden":"true"}),a("100행 예제 열기","Open 100-row example")]})
+    ]})]}),r&&T`],
   ['!r&&T,s.jsx("div",{className:"dh-section-heading"', 's.jsxs("div",{className:"dh-analysis-content",children:[!r&&T,s.jsx("div",{className:"dh-section-heading"'],
   ['},e.id)})})]})]}),s.jsx("footer",{className:"dh-bottom"', '},e.id)})})]})]})]}),s.jsx("footer",{className:"dh-bottom"'],
   [':w?x.length>0?s.jsxs("section",{className:"dh-recent"',':w?r||x.length>0?s.jsxs("section",{className:"dh-recent"'],
@@ -198,6 +210,7 @@ require('./analysis-upload.cjs')(edit,ui)
 require('./sidebar.cjs')(edit,ui)
 files.set(stylesheet,files.get(stylesheet)+fs.readFileSync(path.join(__dirname,'sidebar.css'),'utf8'))
 require('./patch-local.cjs')(files,ui,stylesheet,dst)
+if(pkg.target==='win32-x64')require('./patch-codex-login.cjs')(edit,files,ui)
 require('./patch-activities.cjs')(files,ui)
 require('./patch-sheet-chat.cjs')(files,ui)
 require('./patch-download.cjs')(edit,ui,stylesheet)
