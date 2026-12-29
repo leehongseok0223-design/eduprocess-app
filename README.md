@@ -53,23 +53,27 @@ Case ID가 TEST로 시작하는 행을 제외해 줘.
 
 ## Eduprocess 다운로드
 
-**1.3.7에서 달라진 점**
+**1.3.8에서 달라진 점**
 
-AI에 “결측치는 뭐야?”라고 물은 뒤 “그럼 이 파일은?”이라고 이어서 물어보세요. 최근 대화와 현재 작업표 집계를 참고해 답합니다. URL을 활동명으로 바꾸자는 제안에 “ㅇㅇ”이라고 답하면 미리보기가 열리고, 승인 후에만 작업표가 바뀝니다.
+CP949로 저장한 한글 CSV를 읽고, 셀 안 줄바꿈과 `ENG_x0020_Quiz` 같은 문자를 Excel로 내보낼 수 있습니다. “첫 10개 URL을 영어 활동명으로 새 열에 추가해 볼까요?”에 “ㅇㅇ” 또는 “이대로 적용”이라고 답하면 해당 조건으로 미리보기가 열립니다. 승인해야 작업표에 반영됩니다.
 
-**무료 · 시험판 1.3.7**　[변경 사항 ↗](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.7)　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
+읽을 수 없는 초안은 삭제하지 않고 건수를 표시합니다. 긴 파일명은 그대로 보존하고 초기 작업 이름만 줄입니다. **추가 저장 없이 나가기**를 선택해도 이미 자동 저장된 내용은 남습니다.
+
+**1.3.2 등에서 최신 버전으로 표시돼도 1.3.8은 직접 설치해야 합니다.** 작업을 저장하고 앱을 닫은 후 아래 ZIP 또는 EXE를 받으세요. Microsoft Store 설치판은 Store에서 업데이트하세요.
+
+**무료 · 시험판 1.3.8**　[변경 사항 ↗](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.8)　[운영체제별 설치 방법 ↗](https://leehongseok0223-design.github.io/eduprocess-app/#install)
 
 | 내 컴퓨터 | 설치 파일 | 설치 방법 |
 | --- | --- | --- |
 | **Windows · x64** | [**Microsoft Store ↗**](https://apps.microsoft.com/detail/9NCK4MT880WW) | 설치 후 **설정 → 업데이트 확인**에서 업데이트할 수 있습니다. |
-| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
-| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
+| **Windows · x64** | [**EXE 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.8/Eduprocess-Windows-x64.exe) | 설치 후 **Eduprocess Direct**를 여세요. |
+| **Mac · Apple Silicon** | [**M 시리즈용 받기 ↓**](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.8/Eduprocess-Mac-arm64.zip) | ZIP을 풀고 앱을 응용 프로그램 폴더로 옮기세요. |
 
 Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼쪽 위 **Apple 메뉴 → 이 Mac에 관하여**에서 확인하세요.
 
 > 직접 받는 ZIP과 EXE는 Apple 공증과 Windows 게시자 서명 전이라 실행이 제한될 수 있습니다. [Apple 안내](https://support.apple.com/ko-kr/102445) · [Microsoft 안내](https://learn.microsoft.com/ko-kr/windows/apps/package-and-deploy/smartscreen-reputation)
 
-[최신 설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.7 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.7/SHA256SUMS.txt)
+[1.3.8 설치 안내](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.8)　·　[버전별 변경 사항](https://github.com/leehongseok0223-design/eduprocess-app/releases)　·　[1.3.8 파일 체크섬](https://github.com/leehongseok0223-design/eduprocess-app/releases/download/v1.3.8/SHA256SUMS.txt)
 
 ## 화면 둘러보기
 
@@ -146,7 +150,7 @@ Mac용 ZIP은 M 시리즈 칩과 macOS 13 이상이 필요합니다. 화면 왼�
 <details>
 <summary><strong>업데이트는 어떻게 받나요?</strong></summary>
 
-Microsoft Store에서 설치했다면 앱의 **설정 → 업데이트 확인** 또는 Microsoft Store에서 새 버전을 받으세요. 이전에 EXE나 ZIP으로 설치한 분은 작업을 저장하고 앱을 종료한 뒤 [설치 페이지](https://leehongseok0223-design.github.io/eduprocess-app/#install)에서 1.3.7을 한 번만 받아 설치하세요. 이후 서명된 업데이트가 제공되면 앱에서 바로 설치할 수 있습니다.
+Microsoft Store에서 설치했다면 앱의 **설정 → 업데이트 확인** 또는 Microsoft Store에서 새 버전을 받으세요. EXE나 ZIP으로 설치했다면 [1.3.8 설치 안내](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.8)를 확인하세요. 직접 설치판은 서명된 업데이트만 앱 안에서 설치하고, 수동 설치가 필요한 새 버전은 설치 방법을 안내합니다.
 
 </details>
 

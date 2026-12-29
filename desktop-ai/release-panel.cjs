@@ -27,7 +27,7 @@ module.exports=function useReleasePanel(R,h,native,en){
     }else if(enabled)check(false)
   },[native])
   R.useEffect(()=>{
-    if(!enabled||phase!=='available'||shown.current===latest||!latest)return
+    if(!enabled||!['available','unsigned'].includes(phase)||shown.current===latest||!latest)return
     shown.current=latest
     if(store||localStorage.getItem(skipKey)!==latest)setVisible(true)
   },[enabled,phase,latest])
@@ -57,12 +57,13 @@ module.exports=function useReleasePanel(R,h,native,en){
   const label=receiving?(progress===100?t('설치 파일 확인 중…','Verifying…'):t('다운로드 중 ','Downloading ')+progress+'%'):
     ready?(store?t('종료 후 설치','Close and install'):t('설치 후 재시작','Install and restart')):
     phase==='failed'?t('다시 시도','Retry'):
+    phase==='unsigned'?t('릴리스에서 설치 방법 보기','View installation instructions'):
     phase==='manual'?t('다시 확인','Check again'):t('업데이트하기','Update')
   const summary=error?t('요청을 완료하지 못했습니다. 다시 시도하세요.','Could not complete the request. Please try again.'):
     checking?t('확인 중…','Checking…'):
     phase==='offline'?t('연결을 확인한 뒤 다시 시도하세요.','Check your connection and try again.'):
     phase==='invalid'?t('업데이트 서명을 확인하지 못했습니다.','Could not verify the update signature.'):
-    phase==='unsigned'?t('새 버전의 서명된 업데이트가 아직 준비되지 않았습니다.','A signed update is not yet available for the new version.'):
+    phase==='unsigned'?t('새 버전은 수동 설치만 지원합니다. 작업을 저장하고 앱을 종료한 뒤 릴리스 안내에 따라 설치하세요.','Manual installation only. Save your work and quit the app before following the release instructions.'):
     phase==='manual'?(updates.windows?
       t('설치된 Eduprocess 폴더에서 앱을 다시 열어 주세요.','Reopen Eduprocess from its installation folder.'):
       t('Eduprocess.app을 응용 프로그램 폴더로 옮긴 후 다시 열어 주세요.','Move Eduprocess.app to Applications and reopen it.')):
@@ -97,10 +98,10 @@ module.exports=function useReleasePanel(R,h,native,en){
       h('ol',null,...(notes.length?notes:[store?t('Microsoft Store에 설치할 수 있는 업데이트가 있습니다.','An update is available from Microsoft Store.'):t('새 버전이 공개되었습니다.','A new version is available.')]).map((note,i)=>h('li',{key:i},note))),
       h('p',null,t('현재 버전','Installed')+' v'+native.version+' · '+(preview?t('시험판입니다. 설치 전에 작업을 저장하세요.','Preview release. Save your work before installing.'):
         t('설치 전에 작업을 저장하세요.','Save your work before installing.'))),
-      (error||phase==='failed'||phase==='manual'||ready)&&h('p',{role:'status',className:'edu-status'},summary),
+      (error||phase==='failed'||phase==='manual'||phase==='unsigned'||ready)&&h('p',{role:'status',className:'edu-status'},summary),
       receiving&&h('progress',{max:100,value:progress,'aria-label':t('다운로드 진행률','Download progress')}),
       h('button',{type:'button',className:'edu-get',disabled:receiving||checking,
-        onClick:()=>run(ready?updates.restart:phase==='manual'?updates.check:updates.download)},label),
+        onClick:()=>run(ready?updates.restart:phase==='unsigned'?updates.site:phase==='manual'?updates.check:updates.download)},label),
       h('footer',null,h('button',{type:'button',onClick:hide},t('나중에','Later')),
         receiving?h('button',{type:'button',onClick:()=>updates.cancel().catch(()=>setError(true))},t('다운로드 취소','Cancel download')):
         !store&&!ready&&h('button',{type:'button',onClick:()=>{localStorage.setItem(skipKey,latest);hide()}},t('이 버전 건너뛰기','Skip this version')))))

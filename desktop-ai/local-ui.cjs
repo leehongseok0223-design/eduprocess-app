@@ -33,7 +33,7 @@ module.exports=function LocalModel({en,active,choose}){
   }
   return u.jsxs(u.Fragment,{children:[
     u.jsxs('div',{className:'ep-ai-row','data-assistant':'qwen','data-selected':active,children:[
-      u.jsx('span',{className:'ep-ai-glyph',children:u.jsx($8,{size:20})}),
+      u.jsx('span',{className:'ep-ai-glyph',children:u.jsx(z8,{size:20})}),
       u.jsxs('div',{children:[
         u.jsx('strong',{children:tr('로컬 AI','Local AI')}),
         u.jsx('small',{children:settings?(active?tr('사용 중 · ','Active · '):'')+settings.model+' · '+settings.port:

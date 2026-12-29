@@ -31,8 +31,8 @@ module.exports=function patchCodexLogin(edit,files,ui){
   const request = action`]
   ])
   edit(ui,[
-    ['async function y(S,A){if(m)return;v(S);',`R.useEffect(()=>{
-      const ready=()=>w()
+    ['async function w(S,A){if(m)return;v(S);',`R.useEffect(()=>{
+      const ready=()=>y()
       const failed=()=>f(r("Codex 로그인이 완료되지 않았습니다. 로그인을 다시 눌러 주세요.","Codex sign-in did not finish. Select Sign in to try again."))
       window.addEventListener("eduprocess:codex-ready",ready)
       window.addEventListener("eduprocess:codex-failed",failed)
@@ -41,12 +41,12 @@ module.exports=function patchCodexLogin(edit,files,ui){
         window.removeEventListener("eduprocess:codex-failed",failed)
       }
     },[e])
-    async function y(S,A){if(m)return;v(S);`],
+    async function w(S,A){if(m)return;v(S);`],
     ['const E=S==="codex"?"codex login":"claude auth login";try{',
      `if(S==="codex"&&A==="login"){
        f("")
        try{
-         await U8({assistant:S,action:A})
+         await W8({assistant:S,action:A})
          f(r("브라우저에서 ChatGPT 로그인을 마쳐 주세요. 창을 다시 열려면 ‘로그인’을 누르세요.","Finish signing in to ChatGPT in your browser. Select Sign in again to reopen it."))
        }catch{
          f(r("Codex 로그인 창을 열 수 없습니다. 기본 브라우저와 Codex 설치 상태를 확인한 뒤 다시 시도해 주세요.","Could not open Codex sign-in. Check your default browser and Codex installation, then try again."))

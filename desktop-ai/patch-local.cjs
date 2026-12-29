@@ -49,10 +49,10 @@ async function checkModel(){
 
   replace(host,'b!=="http://127.0.0.1:18084/v1/chat/completions"','b!==require("./local-ai.cjs").current().url')
   for(const file of [host,ui])files.set(file,files.get(file).replaceAll('Qwen4-local','Local AI').replaceAll('Qwen','로컬 AI').replaceAll('로컬 AI을','로컬 AI를').replaceAll('로컬 AI on the service','local AI on the service').replaceAll('로컬 AI on this computer','local AI on this computer').replaceAll('with 로컬 AI','with local AI'))
-  block(ui,'if(fh(e)||e==="manual"||e==="qwen")','}catch{}return"manual"',
-    'if(fh(e)||e==="manual"||e==="qwen"&&localStorage.getItem("edu.local.configured")==="1")return e')
+  block(ui,'if(hh(e)||e==="manual"||e==="qwen")','}catch{}return"manual"',
+    'if(hh(e)||e==="manual"||e==="qwen"&&localStorage.getItem("edu.local.configured")==="1")return e')
   replace(ui,'e==="qwen"?"로컬 AI":t?', 'e==="qwen"?(t?"Local AI":"로컬 AI"):t?')
-  replace(ui,'function yZ({en:e,close:t,choose:n})',require('./local-ui.cjs').toString()+'\nfunction yZ({en:e,close:t,choose:n})')
+  replace(ui,'function SZ({en:e,close:t,choose:n})',require('./local-ui.cjs').toString()+'\nfunction SZ({en:e,close:t,choose:n})')
   block(ui,'u.jsxs("div",{className:"ep-ai-row","data-assistant":"qwen"', 'u.jsxs("div",{className:"ep-ai-row","data-assistant":"manual"',
     'u.jsx(LocalModel,{en:e,active:s==="qwen",choose:tool=>{try{localStorage.setItem("edu.local.configured",tool==="qwen"?"1":"0")}catch{}n(tool)}}),')
   files.set(css,files.get(css)+`

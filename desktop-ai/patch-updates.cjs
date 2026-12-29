@@ -1,36 +1,22 @@
 'use strict'
-// Extend the pinned 1.3.2 updater. Keep its Ed25519 verification, platform
+// Extend the rebuilt desktop updater. Keep its Ed25519 verification, platform
 // checks, bounded download, single-flight service and unsaved-work veto.
 module.exports=function patchUpdates(edit,target,release){
-  edit('preload.cjs',[
-    ["    site:()=>ipcRenderer.invoke('eduprocess:updates','site'),",""]
-  ])
   edit('updateRelease.cjs',[
-    ["const site='https://leehongseok0223-design.github.io/eduprocess-app/#install';","const {latest}=require('./release-news.cjs');"],
-    ['{bundle,site,feed,','{bundle,feed,'],
+    ["const site=", "const {latest}=require('./release-news.cjs');\nconst site="],
     // The original Windows setup takes --update. Direct uses Inno Setup.
     // Never let the two clients accept each other's installers.
     ['Eduprocess-update-windows-x64.json','Eduprocess-update-direct-windows-x64.json'],
     ["['eduprocess-update-v1',bundle","[target==='win32-x64'?'eduprocess-direct-update-v1':'eduprocess-update-v1',bundle"],
-    ['if(!item)return;',`const news=latest(item?json.filter(r=>r?.tag_name==='v'+item.version):json,
+    ['if(!item||item.manualOnly)return item;',`if(!item)return;
+  const news=latest(json.filter(r=>r?.tag_name==='v'+item.version),
     {target,version:current,updateChannel:allowPreview?'preview':'stable'});
-  if(!item){
-    if(news)throw Error('update-unsigned');
-    return;
-  }`],
+  if(item.manualOnly)return {...item,notes:news?.notes??[]};`],
     ['return authenticate(item,manifest,publicKey);',
      'return {...authenticate(item,manifest,publicKey),notes:news?.notes??[]};']
   ])
   edit('updates.cjs',[
-    ['{checkRelease,site}','{checkRelease}'],
-    ["else if(action==='site')await shell.openExternal(site);",""],
-    ['latest:item?.version,','latest:item?.version,notes:item?.notes,'],
-    ["return send(item?'available':error.message==='update-signature'?'invalid':'offline');",
-     `if(['update-signature','update-format','update-unsigned'].includes(error.message)){
-        item=undefined;
-        return send(error.message==='update-unsigned'?'unsigned':'invalid');
-      }
-      return send(item?'available':'offline');`],
+    ['latest:(item??notice)?.version,','latest:(item??notice)?.version,notes:(item??notice)?.notes,'],
     // The renderer requests the first check after reading the saved preference.
     ['service.schedule(5000)','service.schedule()'],
     ['stage(target,item,signal,progress);','stage(target,item,signal,progress,undefined,profile);'],

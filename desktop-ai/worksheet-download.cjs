@@ -1,6 +1,6 @@
 'use strict'
 
-// These functions run inside the 1.3.2 renderer and workflow worker bundles.
+// These functions run inside the rebuilt renderer and workflow worker bundles.
 // The input is the committed sheet with its activity labels, before view filters.
 async function worksheetWorkbook({headers,rows},en,writeVerified){
   if(!headers.length)throw Error('preparation-no-fields')
@@ -26,11 +26,11 @@ function WorksheetDownload({en,headers,rows,disabled,issue}){
     setBusy(true)
     issue('')
     try{
-      const data=await Ls({headers,rows},null,'worksheet-xlsx',[en],controller.signal)
+      const data=await js({headers,rows},null,'worksheet-xlsx',[en],controller.signal)
       if(controller.signal.aborted)return
-      tb('EduProcess-worksheet.xlsx',data,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      rb('EduProcess-worksheet.xlsx',data,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     }catch(error){
-      if(!controller.signal.aborted)issue(XF(error.message,en))
+      if(!controller.signal.aborted)issue(YF(error.message,en))
     }finally{
       if(active.current===controller){
         active.current=null

@@ -11,22 +11,22 @@ module.exports=function patchActivities(files,ui){
     L==null?void 0:L(de),
     de===Q.messages.at(-1)&&de.role==="assistant"&&de.version===a.version&&
     /ACTIVITY|활동명|활동 이름/i.test(de.text)&&/선택해|확인하기 어려|조회되지|표시되지|select (?:the )?cells/i.test(de.text)
-      ?Vi(P("현재 작업표","Current worksheet"),[P("활동명별 건수로 통합 후보 추천해 줘","Recommend activity groups using activity counts")],Ni,false)
+      ?Vi(z("현재 작업표","Current worksheet"),[z("활동명별 건수로 통합 후보 추천해 줘","Recommend activity groups using activity counts")],Ri,false)
       :Nt&&u.jsxs("div",{className:"wf-actions"`)
-  edit(ui,'function G3(e,t,n,r,s,i={})',[require('./activities.cjs'),worksheetQuestion,missingEvidence,'function G3(e,t,n,r,s,i={})'].join('\n'))
-  edit(ui,'const I=Q2(E,e,a==null?void 0:a.working,void 0,o,t.transformations);','const privacy=NP(e,a?.working),I=Q2(E,e,a?.working,privacy,o,t.transformations);')
-  edit(ui,'q.length&&(I.sheetMatches=q)}return{request:CS(I),pseudonyms:o}',`q.length&&(I.sheetMatches=q)}
+  edit(ui,'function K3(e,t,n,r,s,i={})',[require('./activities.cjs'),worksheetQuestion,missingEvidence,'function K3(e,t,n,r,s,i={})'].join('\n'))
+  edit(ui,'const I=ek(E,e,a==null?void 0:a.working,void 0,o,t.transformations);','const privacy=RP(e,a?.working),I=ek(E,e,a?.working,privacy,o,t.transformations);')
+  edit(ui,'P.length&&(I.sheetMatches=P)}return{request:AS(I),pseudonyms:o}',`P.length&&(I.sheetMatches=P)}
     if(a&&!i.discussionTarget){
       const missing=!i.round&&worksheetQuestion(I.message,I.history)==='missing'&&missingEvidence(a.working,c,I.message)
       const counts=missing?[{kind:'missing-counts',status:'success',text:JSON.stringify(missing)}]:
-        activityCounts(I,a.working,h,(value,id,name)=>Br(o.safeValue(privacy.safe(value),id,name)))
+        activityCounts(I,a.working,h,(value,id,name)=>Ur(o.safeValue(privacy.safe(value),id,name)))
       if(counts.length){
         const base=I.toolResults.filter(item=>['workspace-state','original-source-profile'].includes(item.kind))
         const rest=I.toolResults.filter(item=>!base.includes(item)&&!['activity-counts','missing-counts'].includes(item.kind))
         I.toolResults=[...base,...counts,...rest.slice(base.length+counts.length-18)]
       }
     }
-    return{request:CS(I),pseudonyms:o}`)
+    return{request:AS(I),pseudonyms:o}`)
   edit('host.cjs','workspaceState:e.toolResults?.find',`missingCounts:missingCountsFor(e),activityCounts:e.toolResults?.filter(item=>item.kind==="activity-counts").map(item=>item.text),workspaceState:e.toolResults?.find`)
   edit('host.cjs','I.kind==="workspace-state"||I.kind==="original-source-profile"','I.kind==="workspace-state"||I.kind==="activity-counts"||I.kind==="missing-counts"||I.kind==="original-source-profile"')
   // A question may generate prose but never a change, even if the provider returns tools.

@@ -58,7 +58,11 @@ async function check(profile){
   const service=updateService({profile,version,fetchRelease,notify:s=>states.push(s.phase),
     install:(item,signal,progress)=>download(item,path.join(profile,archive),signal,progress,fetcher)})
   try{
-    assert.equal((await service.check()).phase,'unsigned')
+    const manual=await service.check()
+    assert.equal(manual.phase,'unsigned')
+    assert.equal(manual.latest,next)
+    assert.deepEqual(manual.notes,['Test update'])
+    assert.equal(updater.site,'https://github.com/leehongseok0223-design/eduprocess-app/releases')
     assert.equal((await service.prepare()).phase,'unsigned')
     release.assets.push(asset(manifest,300))
     meta.signature=Buffer.alloc(64).toString('base64')

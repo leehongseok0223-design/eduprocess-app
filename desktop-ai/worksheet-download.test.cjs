@@ -26,8 +26,8 @@ function renderer(){
   const element=(type,props)=>props
   const component=vm.runInNewContext('('+WorksheetDownload.toString()+')',{
     R,AbortController,u:{jsx:element,jsxs:element},z1:'download',
-    Ls(...args){calls.push(args);return new Promise((ok,fail)=>{resolve=ok;reject=fail})},
-    tb(...args){downloads.push(args)},XF:message=>message
+    js(...args){calls.push(args);return new Promise((ok,fail)=>{resolve=ok;reject=fail})},
+    rb(...args){downloads.push(args)},YF:message=>message
   })
   const render=disabled=>component({en:true,headers:['ID'],rows:[['0001']],disabled,issue:m=>issues.push(m)})
   return {render,calls,downloads,issues,close:()=>cleanup(),done:()=>resolve(new ArrayBuffer(2)),fail:()=>reject(Error('preparation-verification'))}

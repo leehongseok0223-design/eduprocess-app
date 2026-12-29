@@ -13,7 +13,7 @@ assert.deepEqual(require(path.join(dst,'package.json')),pkg)
 const store = process.argv[4] === '--store'
 const release = store || process.argv[4] === '--release'
 if(store)assert.equal(pkg.target,'win32-x64')
-const files = new Map()
+const files = require('./renderer.cjs')(src,dst,store)
 // A preview contains the same changes as the release. Reporting the unpatched
 // base version makes it offer to install its own build again.
 const version = fs.readFileSync(path.join(__dirname,'release.iss'),'utf8').match(/^AppVersion=(\d+\.\d+\.\d+)$/m)[1]
@@ -45,50 +45,50 @@ edit('host.cjs',[
   ['let u=await t(a,o==="claude"?["auth"', 'try{let u=await t(a,o==="claude"?["auth"'],
   ['"unavailable",version:l}}catch{return{status:"unavailable"}}}', '"unavailable",version:l}}catch{return{status:"unavailable",version:l}}}catch{return{status:"unavailable"}}}']
 ])
-edit('dist/assets/DesktopLanding-CYAwYT2V.js',[
-  ['function Fe({samples:B,onSample:V})',require('./preprocessing-example.cjs').toString()+'\nfunction Fe({samples:B,onSample:V})'],
+edit('dist/assets/DesktopLanding-fYfNPRj7.js',[
+  ['function Be({samples:q,onSample:H})',require('./preprocessing-example.cjs').toString()+'\nfunction Be({samples:q,onSample:H})'],
   ['s.jsxs("button",{type:"button",className:"dh-primary","aria-keyshortcuts":',
    's.jsxs("div",{className:"dh-upload-actions",children:[s.jsxs("button",{type:"button",className:"dh-primary","aria-keyshortcuts":'],
-  ['?"Ctrl+O":"⌘O"})]})]}),r&&T',`?"Ctrl+O":"⌘O"})]}),
-    s.jsxs("button",{type:"button",className:"dh-outline",disabled:c,"data-sample":"preprocessing",
+  ['?"Ctrl+O":"⌘O"})]})]}),r&&M',`?"Ctrl+O":"⌘O"})]}),
+    s.jsxs("button",{type:"button",className:"dh-outline",disabled:l,"data-sample":"preprocessing",
       title:a("가상 학습 기록으로 결측치와 중복 행을 찾아보세요.","Practice finding missing values and duplicate rows in synthetic learning records."),
       onClick:event=>{
         event.stopPropagation()
-        R(new File([preprocessingExample(h)],a("전처리 예제 100행.csv","Preprocessing example 100 rows.csv"),{type:"text/csv"}))
+        E(new File([preprocessingExample(h)],a("전처리 예제 100행.csv","Preprocessing example 100 rows.csv"),{type:"text/csv"}))
       },
-      children:[s.jsx(ce,{size:17,"aria-hidden":"true"}),a("100행 예제 열기","Open 100-row example")]})
-    ]})]}),r&&T`],
-  ['!r&&T,s.jsx("div",{className:"dh-section-heading"', 's.jsxs("div",{className:"dh-analysis-content",children:[!r&&T,s.jsx("div",{className:"dh-section-heading"'],
+      children:[s.jsx(he,{size:17,"aria-hidden":"true"}),a("100행 예제 열기","Open 100-row example")]})
+    ]})]}),r&&M`],
+  ['!r&&M,s.jsx("div",{className:"dh-section-heading"', 's.jsxs("div",{className:"dh-analysis-content",children:[!r&&M,s.jsx("div",{className:"dh-section-heading"'],
   ['},e.id)})})]})]}),s.jsx("footer",{className:"dh-bottom"', '},e.id)})})]})]})]}),s.jsx("footer",{className:"dh-bottom"'],
-  [':w?x.length>0?s.jsxs("section",{className:"dh-recent"',':w?r||x.length>0?s.jsxs("section",{className:"dh-recent"'],
+  [':S?x.length>0?s.jsxs("section",{className:"dh-recent"',':S?r||x.length>0?s.jsxs("section",{className:"dh-recent"'],
   ['s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))',
-   'x.length===0?s.jsxs("div",{className:"dh-empty",children:[s.jsx("span",{className:"dh-symbol",children:s.jsx(ce,{size:22,"aria-hidden":"true"})}),s.jsx("span",{children:a("아직 저장된 작업표가 없습니다.","No saved worksheets yet.")})]}):s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))'],
+   'x.length===0?s.jsxs("div",{className:"dh-empty",children:[s.jsx("span",{className:"dh-symbol",children:s.jsx(he,{size:22,"aria-hidden":"true"})}),s.jsx("span",{children:a("아직 저장된 작업표가 없습니다.","No saved worksheets yet.")})]}):s.jsx("div",{className:"dh-list",children:(y?x:x.slice(0,4))'],
   ['):r?null:s.jsxs("div",{className:"dh-empty"','):s.jsxs("div",{className:"dh-empty"']
 ])
 const landing = 'dist/assets/DesktopLanding-7xdl5JBY.css'
 files.set(landing,fs.readFileSync(path.join(src,landing),'utf8')+fs.readFileSync(path.join(__dirname,'landing.css'),'utf8'))
-const ui = 'dist/assets/index-Cc9od9kV.js'
+const ui = 'dist/assets/index-UNKyWpV3.js'
 edit(ui,[
   // Show only the active assistant. Keep the switch and its accessible label.
   ['qa?u.jsxs("button",{type:"button",className:"ep-ai-switch"', 'qa?u.jsx("button",{type:"button",className:"ep-ai-switch"'],
-  ['children:[V==="manual"?P("NIMO AI와 함께 살펴보기","Explore with NIMO AI"):"NIMO AI · "+_2(V,m),u.jsx("span",{"aria-hidden":"true",children:"⌄"})]', 'children:_2(V,m)'],
+  ['children:[V==="manual"?z("NIMO AI와 함께 살펴보기","Explore with NIMO AI"):"NIMO AI · "+j2(V,m),u.jsx("span",{"aria-hidden":"true",children:"⌄"})]', 'children:j2(V,m)'],
   // Show the local sheet values. Keep the AI request, evidence export and redaction helpers intact.
-  [',c=dn&&s?dM({headers:o,rows:d}):void 0,l=n==="workflow-worker-cancelled"',',l=n==="workflow-worker-cancelled"'],
-  ['const I=R.useMemo(()=>Qa(e.headers,t.transformations),[e.headers,t.transformations]),M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),T=R.useMemo(()=>dn?dM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map','const M=R.useMemo(()=>HS(c,m.activityColumn),[c,m.activityColumn]),j=m.caseColumns.map'],
-  ['(c==null?void 0:c.get("c"+g,f[g]??""))??N2(f[g]??"",v).slice(0,256)','f[g]??""'],
-  ['const ce=K[W]??"",Q=(T==null?void 0:T.get(me.id,ce))??(ce&&(I.has(me.id)||m.caseColumns.includes(me.id))?ia:N2(ce,me.name))','const Q=K[W]??""'],
-  ['pge(An,t.headers,r,f.working,n,Ae)','An'],
-  ['Ae!=null&&Ae.has(lt)?ge?(dt=Ve[Ue])==null?void 0:dt[ft]:Ae.get(lt,((Et=Ve[Ue])==null?void 0:Et[ft])??""):oe.has(lt)?ia:N2(((ie=Ve[Ue])==null?void 0:ie[ft])??"",Te[ft])','Ve[Ue]?.[ft]??""'],
-  ['pt=ge?(Ae==null?void 0:Ae.get(Fe,Dt))??(oe.has(Fe)&&Dt?ia:N2(Dt,t.headers[Number(Fe.slice(1))])):Dt','pt=Dt'],
-  ['fr=ge&&Vt!==Yt?ie??A("현재 작업표의 Case ID","Current worksheet Case ID"):ge&&(Ae!=null&&Ae.has(Fe))?[ie&&Yt,sr,A("같은 Case ID는 같은 번호로 표시합니다. 원본 값은 유지됩니다.","Matching case IDs share a display number. Source values are unchanged.")].filter(Boolean).join(" · "):sr','fr=sr'],
+  [',c=un&&s?hM({headers:o,rows:d}):void 0,l=n==="workflow-worker-cancelled"',',l=n==="workflow-worker-cancelled"'],
+  ['const I=R.useMemo(()=>Qa(e.headers,t.transformations),[e.headers,t.transformations]),M=R.useMemo(()=>GS(c,m.activityColumn),[c,m.activityColumn]),T=R.useMemo(()=>un?hM(e,[c],m.caseColumns):void 0,[e,c,m.caseColumns]),j=m.caseColumns.map','const M=R.useMemo(()=>GS(c,m.activityColumn),[c,m.activityColumn]),j=m.caseColumns.map'],
+  ['(c==null?void 0:c.get("c"+g,f[g]??""))??D2(f[g]??"",v).slice(0,256)','f[g]??""'],
+  ['const ce=G[W]??"",Q=(T==null?void 0:T.get(me.id,ce))??(ce&&(I.has(me.id)||m.caseColumns.includes(me.id))?ia:D2(ce,me.name))','const Q=G[W]??""'],
+  ['bge(An,t.headers,r,f.working,n,Ae)','An'],
+  ['Ae!=null&&Ae.has(lt)?ge?(dt=Ve[Ue])==null?void 0:dt[ft]:Ae.get(lt,((Et=Ve[Ue])==null?void 0:Et[ft])??""):ae.has(lt)?ia:D2(((ie=Ve[Ue])==null?void 0:ie[ft])??"",Te[ft])','Ve[Ue]?.[ft]??""'],
+  ['pt=ge?(Ae==null?void 0:Ae.get(Fe,Rt))??(ae.has(Fe)&&Rt?ia:D2(Rt,t.headers[Number(Fe.slice(1))])):Rt','pt=Rt'],
+  ['hr=ge&&Vt!==Jt?ie??A("현재 작업표의 Case ID","Current worksheet Case ID"):ge&&(Ae!=null&&Ae.has(Fe))?[ie&&Jt,ir,A("같은 Case ID는 같은 번호로 표시합니다. 원본 값은 유지됩니다.","Matching case IDs share a display number. Source values are unchanged.")].filter(Boolean).join(" · "):ir','hr=ir'],
   // Leave the desktop import page dedicated to file uploads. Keep File > Paste CSV on demand.
-  ['u.jsxs("details",{className:"setup-alternatives",open:dn||void 0,','!dn&&u.jsxs("details",{className:"setup-alternatives",'],
-  ['function NZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null);',
-   'function NZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null),pasteDialog=R.useRef(null);'],
+  ['u.jsxs("details",{className:"setup-alternatives",open:un||void 0,','!un&&u.jsxs("details",{className:"setup-alternatives",'],
+  ['function OZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null);',
+   'function OZ(){const e=Ws(),t=_n()==="en",n=R.useRef(null),pasteDialog=R.useRef(null);'],
   ['e.newUpload().catch(o=>e.setNotice(Do(o,t)))};return window.addEventListener("eduprocess:paste-csv"',
    'pasteDialog.current?.showModal()};return window.addEventListener("eduprocess:paste-csv"'],
-  ['u.jsx(jZ,{}),u.jsx("input",{type:"file",ref:n,hidden:!0,accept:q1,',`
-    u.jsx(jZ,{}),u.jsx("dialog",{ref:pasteDialog,className:"ep-personal-ai","aria-labelledby":"csv-title",
+  ['u.jsx(DZ,{}),u.jsx("input",{type:"file",ref:n,hidden:!0,accept:q1,',`
+    u.jsx(DZ,{}),u.jsx("dialog",{ref:pasteDialog,className:"ep-personal-ai","aria-labelledby":"csv-title",
       onClose:event=>event.currentTarget.querySelector("form").reset(),
       children:u.jsxs("form",{method:"dialog",onSubmit:event=>{
         const value=event.currentTarget.elements.namedItem("csv").value
@@ -103,43 +103,43 @@ edit(ui,[
           u.jsx("button",{type:"submit",children:t?"Import":"불러오기"})
         ]})
       ]})}),u.jsx("input",{type:"file",ref:n,hidden:!0,accept:q1,`],
-  ['async function Ni(){var Ot,Nt,At;const{state:de,ui:$e}=et.current;', `
+  ['async function Ri(){var Ot,Nt,At;const{state:de,ui:$e}=tt.current;', `
   ${require('./suggestion.cjs').toString()}
-  async function Ni(){var Ot,Nt,At;
-    const ctx=et.current
+  async function Ri(){var Ot,Nt,At;
+    const ctx=tt.current
     const expanded=!we&&!ye&&!Oe&&previewSuggestion(ctx.state,ctx.ui,ctx.en,ctx.ui.draft)
     if(expanded){Ae.current++;Qt({...ctx.ui,draft:expanded})}
-    const{state:de,ui:$e}=et.current;`],
-  ['onClick:()=>{Ae.current++,Qt({...et.current.ui,draft:P("제안한 방식으로 진행해 주세요.","Please proceed with the proposed approach.")}),Ni()},children:P("진행","Proceed")', `title:P("변경 미리보기를 확인한 뒤 승인합니다.","Review the preview before approving."),
+    const{state:de,ui:$e}=tt.current;`],
+  ['onClick:()=>{Ae.current++,Qt({...tt.current.ui,draft:z("제안한 방식으로 진행해 주세요.","Please proceed with the proposed approach.")}),Ri()},children:z("진행","Proceed")', `title:z("변경 미리보기를 확인한 뒤 승인합니다.","Review the preview before approving."),
     onClick:()=>{
-      const ctx=et.current
-      if(ctx.ui.draft.trim()||ctx.ui.messages.at(-1)?.id!==de.id)return
+      const ctx=tt.current
+      if(we||ye||Oe||ctx.ui.draft.trim()||ctx.ui.messages.at(-1)?.id!==de.id)return
       const request=previewSuggestion(ctx.state,ctx.ui,ctx.en)
       if(!request)return
-      Ae.current++;Qt({...ctx.ui,draft:request});Ni()
-    },children:P("이대로 적용","Apply as suggested")`],
-  ['children:P("수정","Revise")})]}),me&&W===me','children:P("수정 요청","Request changes")})]}),me&&W===me'],
-  ['Gs.map(de=>{var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,nt,Dt,pt,Vt;', 'Gs.map(de=>{if(de.role!=="user"&&!de.scope&&["정리 노트를 저장했습니다. 전처리 실행과는 별개입니다.","The note was saved. No preprocessing was executed."].includes(de.text.trim()))return null;var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,nt,Dt,pt,Vt;'],
-  ['P("요청 접수 · 처리 중에도 계속 대화할 수 있어요.","Request received · You can keep talking while it is processed.")','P("요청 접수","Request received")'],
+      Ae.current++;Qt({...ctx.ui,draft:request});Ri()
+    },children:z("제안 미리보기","Preview suggestion")`],
+  ['children:z("수정","Revise")})]}),me&&W===me','children:z("수정 요청","Request changes")})]}),me&&W===me'],
+  ['Gs.map(de=>{var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,et,Rt,pt,Vt;', 'Gs.map(de=>{if(de.role!=="user"&&!de.scope&&["정리 노트를 저장했습니다. 전처리 실행과는 별개입니다.","The note was saved. No preprocessing was executed."].includes(de.text.trim()))return null;var an,pe,Ue,lt,ft,dt,Et,ie,ke,Fe,Ge,et,Rt,pt,Vt;'],
+  ['z("요청 접수 · 처리 중에도 계속 대화할 수 있어요.","Request received · You can keep talking while it is processed.")','z("요청 접수","Request received")'],
   ['u.jsx("p",{className:"ep-ai-note",children:r("보내기를 누르면 요청과 관련 대화, 열 이름, 통계가 선택한 서비스로 바로 전송됩니다. 개인정보는 입력하지 마세요. 본인 계정의 사용량과 요금이 적용됩니다.","When you send a request, it goes directly to the selected service with relevant chat, field names and statistics. Leave out personal data. Your account’s usage and billing terms apply.")}),',''],
   ['d(A),f("")}catch{g.current===S','d(A),f("");return A}catch{g.current===S'],
-  ['if(m)return;v(S);const E=S===','if(m)return;v(S);if(A==="install"){try{f("");const result=await window.eduInstallClient(S);const state=(await w())?.[S];if(!state)return;const name=zf(S)+" ";if(state.status==="ready"||state.status==="signed-out")f(name+r("설치 확인 완료","installation verified"));else if(state.status==="outdated"&&result==="done")f(name+r("설치됨 · 이 버전은 필요한 기능을 지원하지 않습니다.","installed · required features are unavailable."));else if(state.status==="unavailable")f(name+r("상태를 다시 확인해 주세요.","status unavailable. Please refresh."));else f(result==="no-brew"?r("Homebrew ?? ? ?? ?????.","Install Homebrew and try again."):result==="no-winget"?r("Windows 앱 설치 관리자(WinGet)가 필요합니다.","Windows App Installer (WinGet) is required."):r("설치 또는 업데이트를 완료하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.","Installation or update failed. Check your connection and retry."))}catch{f(r("설치 결과를 확인하지 못했습니다.","Could not verify installation."))}finally{v(void 0)}return}const E=S==='],
+  ['if(m)return;v(S);const E=S===','if(m)return;v(S);if(A==="install"){try{f("");const result=await window.eduInstallClient(S);const state=(await y())?.[S];if(!state)return;const name=zf(S)+" ";if(state.status==="ready"||state.status==="signed-out")f(name+r("설치 확인 완료","installation verified"));else if(state.status==="outdated"&&result==="done")f(name+r("설치됨 · 이 버전은 필요한 기능을 지원하지 않습니다.","installed · required features are unavailable."));else if(state.status==="unavailable")f(name+r("상태를 다시 확인해 주세요.","status unavailable. Please refresh."));else f(result==="no-brew"?r("Homebrew를 설치한 뒤 다시 시도하세요.","Install Homebrew and try again."):result==="no-winget"?r("Windows 앱 설치 관리자(WinGet)가 필요합니다.","Windows App Installer (WinGet) is required."):r("설치 또는 업데이트를 완료하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.","Installation or update failed. Check your connection and retry."))}catch{f(r("설치 결과를 확인하지 못했습니다.","Could not verify installation."))}finally{v(void 0)}return}const E=S==='],
   ['(A==null?void 0:A.status)==="signed-out"&&((I=', 'A?.version&&r("설치됨 · ","Installed · "),(A==null?void 0:A.status)==="signed-out"&&((I='],
   ['A?b[A.status]:c?', 'A?.status==="unavailable"&&A.version?r("로그인 확인 불가","Sign-in unknown"):A?b[A.status]:c?'],
   ['?"login":"install";return u.jsxs("div",{className:"ep-ai-row"', '?"login":A?.status==="unavailable"?"check":"install",label=m===S?(E==="login"?r("로그인 중…","Signing in…"):A.status==="outdated"?r("업데이트 중…","Updating…"):r("설치 중…","Installing…")):E==="login"?r("로그인","Sign in"):E==="check"?r("다시 확인","Retry"):A?.status==="outdated"?r("자동 업데이트","Update"):r("자동 설치","Install");return u.jsxs("div",{className:"ep-ai-row"'],
-  ['(E==="login"?r("로그인","sign in"):r("설치 안내","setup guide")),onClick:()=>y(S,E),children:[E==="login"?r("로그인","Sign in"):A.status==="outdated"?r("업데이트 안내","Update"):r("설치 안내","Set up"),u.jsx(Nu,{size:14})]', 'label,onClick:()=>E==="check"?w():y(S,E),children:[label,E==="login"&&u.jsx(Nu,{size:14})]']
+  ['(E==="login"?r("로그인","sign in"):r("설치 안내","setup guide")),onClick:()=>w(S,E),children:[E==="login"?r("로그인","Sign in"):A.status==="outdated"?r("업데이트 안내","Update"):r("설치 안내","Set up"),u.jsx(Nu,{size:14})]', 'label,onClick:()=>E==="check"?y():w(S,E),children:[label,E==="login"&&u.jsx(Nu,{size:14})]']
 ])
 const originalUI=files.get(ui)
 const offerStart=originalUI.indexOf('Nt=de.role==="assistant"&&de.id===((lt=Q.messages.at(-1))')
 const offerEnd=originalUI.indexOf(',At=de.id===((ft=Q.messages.at(-1))',offerStart)
 assert(offerStart>0 && offerEnd>offerStart && offerEnd-offerStart<500)
 const bundle=originalUI.slice(0,offerStart)+
-  'Nt=de===Q.messages.at(-1)&&!jt&&!!previewSuggestion(a,Q,et.current.en)'+originalUI.slice(offerEnd)
-const start = bundle.indexOf('function ESe({describe:e,tools:t,...n})')
-const end = bundle.indexOf('const D7=',start)
+  'Nt=de===Q.messages.at(-1)&&!jt&&!!previewSuggestion(a,Q,tt.current.en)'+originalUI.slice(offerEnd)
+const start = bundle.indexOf('function NSe({describe:e,tools:t,...n})')
+const end = bundle.indexOf('const F7=',start)
 assert(start > 0 && end > start && end-start < 4000)
 files.set(ui,bundle.slice(0,start)+`
-function ESe({describe,tools,...props}){
+function NSe({describe,tools,...props}){
   const ref=R.useRef(null),id=R.useId(),[open,setOpen]=R.useState(false)
   const label=props.en?"Summary":"내용 요약"
   R.useLayoutEffect(()=>{if(open)ref.current.showModal()},[open])
@@ -151,7 +151,7 @@ function ESe({describe,tools,...props}){
       "aria-controls":id,"aria-expanded":open,onClick:()=>setOpen(true),children:label}),
     u.jsxs("dialog",{id,ref,className:"wf-summary-dialog","aria-label":label,
       onClose:()=>setOpen(false),onClick:event=>{if(event.target===ref.current)ref.current.close()},
-      children:[open&&u.jsx(ASe,{...props}),
+      children:[open&&u.jsx(TSe,{...props}),
         u.jsxs("footer",{children:[
           action(describe,props.en?"Describe this file":"파일 맥락 설명하기"),
           action(tools,props.en?"Data tools":"데이터 정리 도구"),

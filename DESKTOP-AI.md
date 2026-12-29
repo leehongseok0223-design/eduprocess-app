@@ -14,6 +14,24 @@ node --test desktop-ai/*.test.cjs
 
 ## 1.3.8 빌드와 업데이트
 
+### 빌드 입력 준비
+
+권한이 있는 개발자가 Apple Silicon Mac에서 1.3.8용 데스크톱 소스를 열고 Node.js 22와 잠금 파일을 사용해 아래 명령을 실행합니다. 출력 디렉터리는 새 경로로 지정하세요.
+
+```sh
+npm ci
+export EDUPROCESS_RENDERER="$PWD/../edu-renderer-138"
+node scripts/build-desktop.mjs --renderer "$EDUPROCESS_RENDERER"
+```
+
+이제 같은 셸에서 이 배포 저장소로 이동하세요. Windows 빌드는 위 출력 전체를 빌드 PC로 복사한 뒤 PowerShell에서 `$env:EDUPROCESS_RENDERER = (Resolve-Path .\edu-renderer-138).Path`로 지정합니다. 소스나 개인 키는 복사하지 않습니다. 이 입력은 미리보기와 직접 설치판, Store 빌드에 공통으로 필요합니다. 예전 1.3.2 설치본만으로는 1.3.8을 만들 수 없습니다.
+
+`desktop-ai/renderer.cjs`는 `renderer-input.json`에 기록한 파일별 SHA-256을 검사합니다. 화면과 워커를 함께 교체하고 직접 설치판에는 업데이트 모듈도 적용합니다. 검증한 입력이 없거나 패치 위치가 다르면 빌드가 중단됩니다. 배포 전에 양쪽 설치 파일에서 `check-suggestion.cjs`와 `check-updates.cjs`를 실행하고, 설치 후 앱 버전과 원본 공개 키를 확인하세요.
+
+### 설치와 업데이트
+
+1.3.8은 [직접 설치하는 시험판](https://github.com/leehongseok0223-design/eduprocess-app/releases/tag/v1.3.8)입니다. 이 버전에는 앱 내 설치용 서명 매니페스트가 없습니다. 이전 앱이 최신이라고 표시해도 작업을 저장하고 앱을 종료한 뒤 ZIP 또는 EXE를 받아 설치하세요. 새 버전부터는 수동 설치 안내와 서명된 업데이트가 구분됩니다. 체크섬으로 서명 검증을 대신할 수 없습니다.
+
 현재 빌드의 버전은 `desktop-ai/release.iss`의 `AppVersion`에서 가져옵니다. 미리보기와 직접 설치판, Mac 앱에는 같은 버전이 표시됩니다. Store 패키지에는 마지막에 `.0`이 붙습니다.
 
 **설정 → 업데이트 확인**에서 버전을 확인하고, **업데이트하기**를 눌러야 다운로드가 시작됩니다. 작업을 저장한 후 설치를 선택하세요. 저장하지 않은 작업이 있으면 앱이 설치를 중단합니다. 시작할 때 확인하는 옵션은 설정에서 끌 수 있습니다.
@@ -46,10 +64,10 @@ node --test desktop-ai/*.test.cjs
 직접 설치판에는 Inno Setup 6이 필요합니다. 설치 프로그램만 만들 때는 `-SigningKey`를 생략합니다. 서명된 업데이트를 제공할 때는 원본 앱의 공개 키와 일치하는 게시자 키를 지정하세요. 개인 키는 저장소와 출력 디렉터리 밖에 보관합니다.
 
 ```powershell
-./desktop-ai/package-direct.ps1 -ISCC $iscc -OutputDir $outputDir -SigningKey $keyFile
+./desktop-ai/package-direct.ps1 -ISCC $iscc -OutputDir $outputDir
 ```
 
-GitHub의 해당 버전 시험판에 `Eduprocess-Windows-x64.exe`와 `Eduprocess-update-direct-windows-x64.json`을 함께 올립니다. 체크섬 파일만 있으면 앱에서 설치할 수 없습니다. 이전 Windows 설치 프로그램과는 업데이트 서명 형식이 다릅니다.
+향후 서명된 업데이트를 제공할 때는 명령에 `-SigningKey $keyFile`을 추가하고 GitHub의 해당 버전 시험판에 `Eduprocess-Windows-x64.exe`와 `Eduprocess-update-direct-windows-x64.json`을 함께 올립니다. 체크섬 파일만 있으면 앱에서 설치할 수 없습니다. 이전 Windows 설치 프로그램과는 업데이트 서명 형식이 다릅니다.
 
 Store 제출용 패키지를 만들려면 이 PC에 Microsoft Store에서 설치한 Eduprocess x64와 Windows SDK의 MakeAppx, MakePri가 필요합니다. 설치본에서는 패키지 ID와 매니페스트를 가져옵니다. 스크립트는 밝은 테마와 어두운 테마용 [작업 표시줄 아이콘](https://learn.microsoft.com/en-us/windows/apps/design/style/iconography/app-icon-construction)을 리소스 인덱스에 등록하고 투명한 모서리를 검사합니다.
 
@@ -69,7 +87,17 @@ bash desktop-ai/build-mac.sh "/Applications/Eduprocess.app" "$HOME/Applications/
 
 이 복사본은 개발용입니다. 배포용은 출력 이름을 `Eduprocess.app`으로 지정하고 세 번째 인수로 `--release`를 전달합니다. 앱 내 설치는 `/Applications/Eduprocess.app` 또는 `~/Applications/Eduprocess.app`에서 지원됩니다. 정식 배포에는 개발자 서명과 공증이 필요합니다. AI 도구 설치에는 Homebrew의 [codex](https://formulae.brew.sh/cask/codex) 및 [claude-code](https://formulae.brew.sh/cask/claude-code) 패키지를 사용합니다.
 
-Apple Silicon 시험판은 배포용 앱을 `Eduprocess-Mac-arm64.zip`으로 압축한 뒤 아래 명령으로 업데이트 매니페스트를 만듭니다. 압축 파일과 `Eduprocess-update.json`을 같은 버전의 시험판에 올립니다.
+1.3.8은 배포용 앱을 아래와 같이 압축합니다. Windows EXE와 Mac ZIP이 같은 출력 디렉터리에 모이면 체크섬을 생성하고 두 파일을 검사합니다.
+
+```sh
+bash desktop-ai/build-mac.sh "$base/Eduprocess.app" "$outputDir/Eduprocess.app" --release
+cd "$outputDir"
+ditto -c -k --keepParent --norsrc Eduprocess.app Eduprocess-Mac-arm64.zip
+shasum -a 256 Eduprocess-Windows-x64.exe Eduprocess-Mac-arm64.zip > SHA256SUMS.txt
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+향후 서명된 업데이트를 제공할 때는 저장소 루트에서 아래 명령으로 업데이트 매니페스트를 만듭니다. 압축 파일과 `Eduprocess-update.json`을 같은 버전의 시험판에 올립니다.
 
 ```sh
 node desktop-ai/sign-update.cjs "$app/Contents/Resources/app" "$outputDir" "$keyFile"

@@ -72,3 +72,31 @@ test('no expansion on stale, ambiguous or revised requests',()=>{
   assert.equal(preview(state,{...ui,selection:{columnIds:['c0']}},false,'네'),undefined)
   assert.equal(preview(state,{messages:[{...proposal,text:'어떤 데이터를 사용할까요?'}]},false,'네'),undefined)
 })
+test('short assent and the preview button preserve the URL limit, language and destination',()=>{
+  const bundled=Function('return ('+preview.toString()+')')()
+  for(const [text,expected] of [
+    ['첫 10개 URL을 영어 활동명으로 새 열에 추가해 볼까요?', '원본을 유지하고 첫 10개 URL만 새 열에 영어 활동명으로 변환해 줘.'],
+    ['첫 10개 URL만 영어 활동명으로 새 열에 추가해 볼까요?', '원본을 유지하고 첫 10개 URL만 새 열에 영어 활동명으로 변환해 줘.'],
+    ['처음 3개 URL을 한국어 활동명으로 새 열에 추가할까요?', '원본을 유지하고 첫 3개 URL만 새 열에 한국어 활동명으로 변환해 줘.'],
+    ['Shall we add the first 7 URLs as English activity labels in a new column?', '원본을 유지하고 첫 7개 URL만 새 열에 영어 활동명으로 변환해 줘.']
+  ]) {
+    const messages=[{...proposal,text}]
+    for(const input of [undefined,'ㅇㅇ','이대로 적용','yes'])for(const en of [true,false]){
+      assert.equal(bundled(state,{messages},en,input),expected)
+    }
+    assert.equal(bundled(state,{messages},false,'네, 나머지도 적용해'),undefined)
+    assert.equal(bundled({...state,version:4},{messages},false,'ㅇㅇ'),undefined)
+    assert.equal(bundled(state,{messages,coachProposals:{}},false,'이대로 적용'),undefined)
+  }
+})
+test('no whole-column fallback for unsupported URL scopes or instructions',()=>{
+  for(const text of [
+    '첫 0개 URL을 영어 활동명으로 새 열에 추가해 볼까요?',
+    '첫 10개 URL을 영어 활동명으로 새 열에 추가해 볼까요? 나머지 행은 삭제합니다.',
+    '마지막 10개 URL을 한국어 활동명으로 새 열에 추가해 볼까요?',
+    'URL 중 /course/로 시작하는 주소를 한국어 활동명으로 새 열에 추가해 볼까요?',
+    '영어 또는 한국어 활동명으로 모든 URL을 새 열에 추가해 볼까요?',
+    'Shall we add the last 8 URLs as English activity labels in a new column?',
+    '첫 3개 URL을 영어 활동명으로 새 열에 넣는 것을 추천해요.'
+  ]) assert.equal(preview(state,{messages:[{...proposal,text}]},false,'ㅇㅇ'),undefined,text)
+})

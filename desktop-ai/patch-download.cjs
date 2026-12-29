@@ -11,18 +11,18 @@ module.exports=function patchDownload(edit,ui,stylesheet){
   // Use the same checked SheetJS writer in the worker and the app's local fallback.
   const command=writer=>`"worksheet-xlsx":(sheet,_,[en])=>(${worksheetWorkbook.toString()})(sheet,en,${writer}),`
   edit('dist/assets/preprocessingWorkflow.worker-v1.js',[
-    ['"research-csv":eI,', '"research-csv":eI,'+command('oI')]
+    ['"research-csv":tI,', '"research-csv":tI,'+command('lI')]
   ])
   edit(ui,[
-    ['"research-csv":G0e,','"research-csv":G0e,'+command('K0e')],
-    ['function gSe(e){',WorksheetDownload.toString()+'\nfunction gSe(e){'],
+    ['"research-csv":Q0e,','"research-csv":Q0e,'+command('ege')],
+    ['function kSe(e){',WorksheetDownload.toString()+'\nfunction kSe(e){'],
     ['children:l("첫 열 고정","Freeze")})]}),g&&','children:l("첫 열 고정","Freeze")})]}),e.download,g&&'],
-    ['function bSe({conversational:e=!1,','function bSe({downloadReady,downloadDataset,conversational:e=!1,'],
-    ['!f&&!M&&u.jsx(gSe,{en:S,version:o,',`!f&&!M&&u.jsx(gSe,{en:S,version:o,
-      download:dn&&u.jsx(WorksheetDownload,{en:S,headers:r.headers,rows:kn,issue:De,
+    ['function ISe({conversational:e=!1,','function ISe({downloadReady,downloadDataset,conversational:e=!1,'],
+    ['!f&&!M&&u.jsx(kSe,{en:S,version:o,',`!f&&!M&&u.jsx(kSe,{en:S,version:o,
+      download:un&&u.jsx(WorksheetDownload,{en:S,headers:r.headers,rows:kn,issue:De,
         disabled:!downloadReady||!!Bt.draft||Bt.display!==kn},downloadDataset),`],
-    ['u.jsx(bSe,{version:m.version,',`u.jsx(bSe,{version:m.version,
-      downloadDataset:m.datasetId,downloadReady:!!(He||$t)&&!tn&&!b&&!_e&&!Re&&!re&&!U?.inline,`],
+    ['u.jsx(ISe,{version:m.version,',`u.jsx(ISe,{version:m.version,
+      downloadDataset:m.datasetId,downloadReady:!!(He||$t)&&!tn&&!b&&!_e&&!Ne&&!re&&!U?.inline,`],
     ['분석을 마친 뒤 결과 화면에서 ‘결과 다운로드’를 누르면 정리된 엑셀과 이벤트 로그 CSV를 저장할 수 있어요.',
       '시트 위의 ‘다운로드’를 누르면 현재 시트 전체를 Excel로 저장할 수 있어요. 이벤트 로그 CSV는 분석 후 ‘결과 다운로드’에서 저장하세요.'],
     ['After analysis, choose Download results to save a cleaned workbook and event log CSV.',
